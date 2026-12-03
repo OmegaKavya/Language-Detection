@@ -46,8 +46,9 @@ non-Latin script.
 1. **The cleaner deleted the evidence.** Cleaning is Unicode aware now, and
    keeps combining marks as well as letters: Indic scripts write vowels and
    the virama as Unicode categories `Mn` and `Mc`, for which `str.isalpha` is
-   False, and dropping them removes 44% of the characters in Tamil, Kannada,
-   Malayalam and Hindi. That second bug was caught by a test, not by reading.
+   False, and dropping them removes about 40% of the letters and marks in the
+   dataset's Tamil, Kannada, Malayalam and Hindi rows (41 to 44% on the test
+   sentences). That second bug was caught by a test, not by reading.
 2. **Training and serving disagreed.** The app passed raw text to a model
    fitted on cleaned text. Inference imports the same function now, so there
    is one implementation and it cannot drift.

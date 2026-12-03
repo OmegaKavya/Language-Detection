@@ -31,8 +31,9 @@ export function loadModel(raw) {
 
 // Letters, plus the combining marks that attach to them. \p{M} is the part
 // that matters: Indic scripts write vowels and the virama as marks, and
-// dropping them removes 44% of the characters in Tamil, Kannada, Malayalam
-// and Hindi. This has to match data_cleaning._is_letter exactly, or the
+// dropping them removes about 40% of the letters and marks in the dataset's
+// Tamil, Kannada, Malayalam and Hindi rows. This has to match
+// data_cleaning._is_letter exactly, or the
 // browser and the training pipeline are cleaning differently again.
 const KEEP = /[\p{L}\p{M}\s]/u;
 

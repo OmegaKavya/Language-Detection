@@ -6,7 +6,10 @@ JavaScript engine can do, so there is no reason to keep a Python server alive
 just to multiply a sparse vector by a matrix.
 
 Floats go out as base64 Float32 rather than JSON numbers, which is roughly
-four times smaller and exact.
+four times smaller. It is not exact: float32 keeps about seven significant
+digits, so the browser's probabilities match scikit-learn's to about 1e-7
+(scripts/verify_browser_model.mjs), far below anything that changes a
+prediction.
 """
 import base64
 import json

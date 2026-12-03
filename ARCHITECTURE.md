@@ -25,8 +25,9 @@ train/test split and flatter both sides of it.
 
 The rule is `ch.isalpha() or unicodedata.category(ch).startswith("M")`. Both
 halves matter. `isalpha` alone is what the fix originally shipped with, and it
-removes 44% of the characters in Tamil, Kannada, Malayalam and Hindi, because
-those scripts write vowels and the virama as categories `Mn` and `Mc`. The
+removes about 40% of the letters and marks in the dataset's Tamil, Kannada,
+Malayalam and Hindi rows (41 to 44% on the test sentences), because those
+scripts write vowels and the virama as categories `Mn` and `Mc`. The
 classifier still worked, which is precisely why the loss would not have been
 noticed by looking at accuracy.
 

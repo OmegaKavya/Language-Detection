@@ -30,8 +30,9 @@ def _is_letter(ch):
 
     str.isalpha alone is not enough. Indic scripts write vowels and the virama
     as combining marks, Unicode categories Mn and Mc, for which isalpha is
-    False. Dropping them silently removed 44% of the characters in Tamil,
-    Kannada, Malayalam and Hindi: still enough for the classifier to work,
+    False. Dropping them silently removed about 40% of the letters and marks
+    in the dataset's Tamil, Kannada, Malayalam and Hindi rows: still enough
+    for the classifier to work,
     which is exactly why it would have gone unnoticed without a test.
     """
     return ch.isalpha() or unicodedata.category(ch).startswith("M")
