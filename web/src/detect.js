@@ -70,7 +70,9 @@ export function detect(model, text) {
   if (!cleaned) return null;
 
   const counts = countNgrams(cleaned, model.ngramRange, model.index);
-  if (counts.size === 0) return null;
+  // Spaces are n-grams too. A script the model never saw matches nothing but
+  // them, and a verdict from spaces alone would be about nothing.
+  if (![...counts.keys()].some((column) => model.terms[column].trim())) return null;
 
   // sublinear_tf: tf becomes 1 + log(tf). Then multiply by idf and L2 normalise.
   const weights = new Map();

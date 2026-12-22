@@ -64,7 +64,11 @@ export default function Detector({ model, detect }) {
       {!model && <p className="detector-status">Loading the model into your browser…</p>}
 
       {model && !result && (
-        <p className="detector-status">Nothing to read yet. Type something above.</p>
+        <p className="detector-status">
+          {/\p{L}/u.test(text)
+            ? "None of these letters are ones the model knows. It reads the Latin, Cyrillic, Greek, Arabic, Devanagari, Tamil, Kannada and Malayalam scripts."
+            : "Nothing to read yet. Type something above."}
+        </p>
       )}
 
       {result && (

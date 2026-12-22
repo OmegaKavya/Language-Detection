@@ -38,6 +38,9 @@ with sublinear term frequency, capped at 20,000 terms. Characters rather than
 words because languages differ in their letter sequences long before they
 differ in vocabulary, and a short input may contain no word the model has seen.
 
+**Refusal.** `detect.js` returns no verdict when the only n-grams it recognises
+are spaces, which is what text in an unseen script looks like to it.
+
 **Classifier** is multinomial naive Bayes with `alpha=0.01` and
 `fit_prior=False`.
 
@@ -97,7 +100,7 @@ languages: the model has no way to say that a text is in none of them.
 
 ## Tests
 
-24 Python tests, run with `pytest`, and 11 JavaScript tests, run with `npm test`
+24 Python tests, run with `pytest`, and 12 JavaScript tests, run with `npm test`
 in `web/`.
 
 The Python tests cover the cleaner, the dataset and the model:
@@ -111,7 +114,8 @@ The Python tests cover the cleaner, the dataset and the model:
 - A raw German sentence is recognised once it has been through the cleaner.
 
 The JavaScript tests cover the text highlighting, the reproduction of the
-original cleaning rule and the browser's whitespace handling.
+original cleaning rule, the browser's whitespace handling and the refusal to
+answer for a script the model never saw.
 
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053

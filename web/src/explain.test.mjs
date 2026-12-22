@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert";
+import { readFileSync } from "node:fs";
 import { legacyClean, legacyKept, highlightRuns, isCloseCall } from "./explain.js";
-import { preprocess } from "./detect.js";
+import { detect, loadModel, preprocess } from "./detect.js";
 
 test("the legacy cleaning erases non-Latin scripts entirely", () => {
   assert.strictEqual(legacyClean("வணக்கம் உலகம்"), "");
@@ -62,6 +63,14 @@ test("the legacy cleaning uses Python's whitespace, not JavaScript's", () => {
   }
   // JavaScript's \s matches U+FEFF; Python's does not, so the old rule deleted it.
   assert.strictEqual(legacyClean("a\ufeffb"), "ab");
+});
+
+test("a script the model never saw gets no verdict, spaces or not", () => {
+  const model = loadModel(JSON.parse(readFileSync(new URL("./model.json", import.meta.url))));
+  for (const text of ["今天 天气 很好", "안녕하세요 반갑습니다", "בוקר טוב לכולם"]) {
+    assert.strictEqual(detect(model, text), null, text);
+  }
+  assert.strictEqual(detect(model, "good morning").language, "English");
 });
 
 test("the detector cleans whitespace and byte order marks as Python does", () => {
