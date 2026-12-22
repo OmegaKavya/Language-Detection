@@ -3,9 +3,9 @@
    display, a monospace wherever the model's own machinery is shown, and ink
    that is warm rather than pure white.
 
-   The two result colours were checked rather than chosen: the before/after
-   pair separates by dE 16.7 at worst under deuteranopia, protanopia and
-   tritanopia, in both themes, and each clears 3.8:1 on its own ground. */
+   Text in the muted and result colours clears 4.5:1 on its own ground in both
+   themes, and the before and after figures sit in labelled columns, so hue is
+   never the only thing telling them apart. */
 :root {
   --bg: #11131c;
   --bg-2: #171a26;
@@ -21,7 +21,7 @@
 
   --text: #eceaf4;
   --text-2: #b4b1c6;
-  --text-3: #7d7a92;
+  --text-3: #8a879f;
   --rule: rgba(139, 123, 255, 0.24);
   --rule-soft: rgba(139, 123, 255, 0.11);
 
@@ -46,11 +46,11 @@
     --accent: #5a45d6;
     --accent-bright: #7a66ee;
     --accent-deep: #3d2ea3;
-    --good: #1f8c6b;
+    --good: #1c7e60;
     --bad: #c0344b;
     --text: #15141c;
     --text-2: #4a4858;
-    --text-3: #7a7788;
+    --text-3: #6f6c7d;
     --rule: rgba(90, 69, 214, 0.26);
     --rule-soft: rgba(90, 69, 214, 0.12);
     --shadow: 0 16px 40px rgba(30, 25, 60, 0.1);
@@ -66,8 +66,8 @@
   --panel-top: rgba(255, 255, 255, 0.72);
   --panel-bottom: rgba(246, 245, 242, 0.78);
   --accent: #5a45d6; --accent-bright: #7a66ee; --accent-deep: #3d2ea3;
-  --good: #1f8c6b; --bad: #c0344b;
-  --text: #15141c; --text-2: #4a4858; --text-3: #7a7788;
+  --good: #1c7e60; --bad: #c0344b;
+  --text: #15141c; --text-2: #4a4858; --text-3: #6f6c7d;
   --rule: rgba(90, 69, 214, 0.26); --rule-soft: rgba(90, 69, 214, 0.12);
   --shadow: 0 16px 40px rgba(30, 25, 60, 0.1);
   --grain: 0.2; --grain-blend: multiply; --wash: 0.5;
