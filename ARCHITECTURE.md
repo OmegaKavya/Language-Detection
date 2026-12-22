@@ -101,7 +101,9 @@ sets, 1,225 rows for the original model and 365 for the new one.
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053
 held-out rows, with probabilities within 1e-4. It currently agrees on every
-row to 1.9e-7.
+row to 1.9e-7. It gets scikit-learn's answers by running
+`scripts/holdout_predictions.py`, so it needs the Python requirements as well
+as Node; set `PYTHON` to use an interpreter other than `python3`.
 
 ## Deployment
 

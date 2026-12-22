@@ -116,9 +116,11 @@ python train_model.py                    # train, report per language, save
 python scripts/export_browser_model.py   # write web/src/model.json
 pytest                                   # 24 tests
 
-node scripts/verify_browser_model.mjs    # JS against scikit-learn, exactly
+node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install && npm run dev
+
+npm test                                 # 10 tests, run inside web/
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline and the decisions

@@ -2,12 +2,19 @@
 //
 // Not "is it close": every prediction on the held-out set must match, and the
 // probabilities must agree to a tolerance that rules out a different formula
-// rather than different floating point.
+// rather than different floating point. Scikit-learn's answers come from
+// holdout_predictions.py, run here with python3 or with $PYTHON.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { loadModel, detect } from "../web/src/detect.js";
 
 const raw = JSON.parse(fs.readFileSync(new URL("../web/src/model.json", import.meta.url)));
-const holdout = JSON.parse(fs.readFileSync("/tmp/holdout.json", "utf8"));
+const holdout = JSON.parse(execFileSync(
+  process.env.PYTHON || "python3",
+  [fileURLToPath(new URL("./holdout_predictions.py", import.meta.url))],
+  { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+));
 const model = loadModel(raw);
 
 let agree = 0, maxDelta = 0, nulls = 0;
@@ -22,4 +29,4 @@ console.log(`rows            ${n}`);
 console.log(`same prediction ${agree} (${(100*agree/n).toFixed(2)}%)`);
 console.log(`max |p_js - p_sklearn| ${maxDelta.toExponential(2)}`);
 console.log(`unscored        ${nulls}`);
-process.exit(agree === n - nulls && maxDelta < 1e-4 ? 0 : 1);
+process.exit(agree === n && maxDelta < 1e-4 ? 0 : 1);
