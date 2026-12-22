@@ -52,9 +52,10 @@ export default function Finding() {
             everything. Letting the scripts through grew the feature space from
             ASCII to 44,000 n-grams, and the default smoothing spread so much
             mass across it that small classes could not win: German fell to 16%,
-            three quarters of it predicted English, the largest class. Uniform
-            class priors fixed that. A language detector should not assume
-            English is more likely.
+            four in five of its test sentences predicted English, the largest
+            class. Far weaker smoothing fixed that. Uniform class priors then
+            lifted the worst language further, and a language detector should
+            not assume English is more likely anyway.
           </p>
         </div>
 

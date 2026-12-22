@@ -1,17 +1,15 @@
 """Train the language detector and report per language, not just overall.
 
-Two settings here are deliberate and were measured, not assumed.
+Two classifier settings are deliberate and were measured, not assumed.
+
+alpha=0.01 keeps Laplace smoothing small. At the default of 1.0 it spreads so
+much mass over a vocabulary of tens of thousands of character n-grams that the
+smaller classes lose their rows to English, which has the most training data.
 
 fit_prior=False gives every language the same prior. With fitted priors the
-classifier inherits the corpus imbalance, and once the cleaner stopped
-deleting non-Latin scripts the feature space grew from ASCII to 44,000
-character n-grams. Laplace smoothing then spread so much mass across that
-space that small classes could not win: German fell to 16% and three quarters
-of its test rows were predicted English, which has the most training data.
-A language detector has no business assuming English is more likely.
-
-alpha=0.01 reduces that smoothing. At the default of 1.0 the same collapse
-happens more mildly.
+classifier inherits the corpus imbalance, and a language detector has no
+business assuming English is more likely. It also raises the worst class from
+92.9% to 96.5%.
 
 max_features=20000 caps the vocabulary. It was measured against the full
 49,618 features and is not a compromise: it scores slightly higher overall

@@ -53,8 +53,8 @@ def test_overall_accuracy_holds(model, holdout):
 
 
 def test_priors_are_uniform(model):
-    """Fitted priors let the largest class swallow the small ones: German fell
-    to 16%, three quarters of it predicted English."""
+    """Fitted priors hand the largest class an advantage that has nothing to do
+    with the text."""
     assert model.named_steps["clf"].fit_prior is False
 
 

@@ -41,16 +41,18 @@ differ in vocabulary, and a short input may contain no word the model has seen.
 
 ## Decisions, and what each one rules out
 
-**Uniform class priors.** With fitted priors the classifier inherits the
-corpus imbalance. Once cleaning stopped deleting non-Latin scripts the feature
-space grew from ASCII to 44,157 n-grams on the training split (49,618 once
-combining marks were kept too), and Laplace smoothing spread enough
-mass across it that small classes could not win: German fell to 16%, with
-three quarters of its test rows predicted English, the class with the most
-training data. A language detector has no business treating English as more
-likely a priori.
+**alpha=0.01.** Once cleaning stopped deleting non-Latin scripts the vocabulary
+grew from ASCII to 44,157 n-grams on the training split (49,618 once combining
+marks were kept too). At scikit-learn's defaults (`alpha=1.0`, fitted priors,
+raw term frequency) Laplace smoothing spread enough mass across it that German
+fell to 16%, with 80.6% of its test rows predicted English, the class with the
+most training data. Uniform priors alone brought German only to 37%.
+`alpha=0.01` brought it to 99%, with fitted priors or without.
 
-**alpha=0.01.** At the default of 1.0 the same collapse happens, more mildly.
+**Uniform class priors.** With fitted priors the classifier inherits the corpus
+imbalance, and a language detector has no business treating English as more
+likely a priori. In the shipped pipeline they lift the worst class from 92.9%
+to 96.5%.
 
 **20,000 features.** Measured against the full 49,618: it scores slightly
 higher overall and raises the worst class from 94.1% to 96.5%, because the
