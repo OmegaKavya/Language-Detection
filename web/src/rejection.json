@@ -1,0 +1,21 @@
+{
+ "minLength": 20,
+ "longLength": 40,
+ "scripts": {
+  "Latin": {
+   "score": "loglik",
+   "short": 7.380249279516715,
+   "long": 7.219656036959754
+  },
+  "Cyrillic": {
+   "score": "letters",
+   "short": 0.0,
+   "long": 0.0
+  },
+  "Arabic": {
+   "score": "unseen",
+   "short": 0.505564387917329,
+   "long": 0.42857142857142855
+  }
+ }
+}
