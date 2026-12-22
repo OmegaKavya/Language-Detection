@@ -71,6 +71,11 @@ test("the detector cleans whitespace and byte order marks as Python does", () =>
   assert.strictEqual(preprocess("\ufeffa\ufeffb"), "ab");
 });
 
+// Intl.Segmenter joins conjuncts only from Unicode 15.1, so an older runtime
+// has nothing to compare the fallback against.
+const oldUnicode = !(Number.parseFloat(process.versions.unicode) >= 15.1) &&
+  "needs ICU on Unicode 15.1 or later";
+
 test("without Intl.Segmenter, a mark still stays with its letter", () => {
   const segmenter = Intl.Segmenter;
   delete Intl.Segmenter;
@@ -89,7 +94,7 @@ test("without Intl.Segmenter, a mark still stays with its letter", () => {
 const markings = (word) => [...new Set(Array.from(word))]
   .map((c) => highlightRuns(word, [{ ngram: c, contribution: 1 }]));
 
-test("without Intl.Segmenter, conjuncts are marked as the browser would mark them", () => {
+test("without Intl.Segmenter, conjuncts are marked as the browser would mark them", { skip: oldUnicode }, () => {
   const words = [
     "क्षत्रिय", "स्त्री", "राष्ट्र", "विद्यालय", "क्‍ष", "क् ष", // Hindi
     "க்ஷத்திரியர்", "ஸ்ரீ", "பக்கம்", // Tamil
