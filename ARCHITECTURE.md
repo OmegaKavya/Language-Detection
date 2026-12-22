@@ -20,8 +20,10 @@ held-out set, and must agree on every row.
 
 **Cleaning** (`data_cleaning.py`) lowercases, keeps letters and the combining
 marks attached to them, drops digits, punctuation and symbols, and collapses
-whitespace. It deduplicates exact texts, which would otherwise straddle the
-train/test split and flatter both sides of it.
+whitespace. It deduplicates exact raw texts, which would otherwise straddle the
+train/test split and flatter both sides of it. 17 rows still repeat another once
+cleaned, and 5 test rows have such a twin in training. Leaving those 5 out
+changes neither the overall nor the worst-class figure.
 
 The rule is `ch.isalpha() or unicodedata.category(ch).startswith("M")`. Both
 halves matter. `isalpha` alone is what the fix originally shipped with, and it
@@ -88,7 +90,10 @@ sets, 1,225 rows for the original model and 365 for the new one.
 
 ## Tests
 
-24 tests, run with `pytest`.
+24 Python tests, run with `pytest`, and 11 JavaScript tests, run with `npm test`
+in `web/`.
+
+The Python tests cover the cleaner, the dataset and the model:
 
 - Every script survives cleaning as a non-empty string, and keeps more than
   80% of its characters. This is the regression test for the original bug and
@@ -96,19 +101,23 @@ sets, 1,225 rows for the original model and 365 for the new one.
 - The committed cleaned dataset has no blank rows and no missing language.
 - No language scores below 90% on held-out text; overall stays above 97%.
 - The classifier's priors are uniform.
-- The inference path cleans its input, so training and serving cannot drift.
+- A raw German sentence is recognised once it has been through the cleaner.
+
+The JavaScript tests cover the text highlighting, the reproduction of the
+original cleaning rule and the browser's whitespace handling.
 
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053
-held-out rows, with probabilities within 1e-4. It currently agrees on every
-row to 1.9e-7. It gets scikit-learn's answers by running
+held-out rows, with probabilities within 1e-4, and to clean all 10,337 raw rows
+exactly as `data_cleaning.py` does. It currently agrees on every row,
+with probabilities within 1.9e-7. It gets scikit-learn's answers by running
 `scripts/holdout_predictions.py`, so it needs the Python requirements as well
 as Node; set `PYTHON` to use an interpreter other than `python3`.
 
 ## Deployment
 
 The client builds with Vite and deploys to Firebase Hosting as a static site.
-`model.json` is a separate chunk, so the page paints before the 305 kB
-(gzipped) model arrives and becomes interactive once it has.
+`model.json` is a separate chunk, so the page paints before the model, about
+310 kB gzipped, arrives and becomes interactive once it has.
 
 Nothing a visitor types is transmitted anywhere.

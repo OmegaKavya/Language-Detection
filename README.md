@@ -30,6 +30,8 @@ them outright. Across the corpus it destroyed **27.5% of the data**, and every
 destroyed row but one (a Spanish row reading "(2008).") belonged to a
 non-Latin script.
 
+Characters surviving is the average over each language's rows.
+
 | | rows blanked | characters surviving |
 | --- | ---: | ---: |
 | Tamil | 98.1% | 0.2% |
@@ -50,8 +52,10 @@ non-Latin script.
    dataset's Tamil, Kannada, Malayalam and Hindi rows (41 to 44% on the test
    sentences). That second bug was caught by a test, not by reading.
 2. **Training and serving disagreed.** The app passed raw text to a model
-   fitted on cleaned text. Inference imports the same function now, so there
-   is one implementation and it cannot drift.
+   fitted on cleaned text. The browser now applies the training rule before the
+   model sees anything. It is a second implementation, in JavaScript, so
+   `scripts/verify_browser_model.mjs` compares its output with Python's on all
+   10,337 raw rows.
 3. **Fixing those collapsed the small classes.** Letting the scripts through
    grew the vocabulary from ASCII to 44,157 character n-grams on the training
    split (49,618 once combining marks were kept too). With the vectoriser and
@@ -71,7 +75,8 @@ split, so the rows are not fully held out from either: 1,225 of them were in
 the original model's training data, which flatters the before column, and 365
 in the new one's. On the 2,053 rows of `train_model.py`'s own test split,
 which the new model never trained on, it scores 99.1% overall and 96.5% on its
-worst language.
+worst language. Five of those rows match a training row once cleaned; leaving
+them out changes neither figure.
 
 | | before | after |
 | --- | ---: | ---: |
@@ -118,9 +123,9 @@ pytest                                   # 24 tests
 
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
-cd web && npm install && npm run dev
-
-npm test                                 # 11 tests, run inside web/
+cd web && npm install
+npm test                                 # 11 JavaScript tests
+npm run dev
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline and the decisions
