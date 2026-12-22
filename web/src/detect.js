@@ -6,6 +6,7 @@
 //
 // Every step mirrors what scikit-learn does, and the numbers are checked
 // against it rather than assumed: see scripts/verify_browser_model.mjs.
+import { PY_SPACE } from "./explain.js";
 
 function unpack(base64) {
   const binary = atob(base64);
@@ -35,7 +36,9 @@ export function loadModel(raw) {
 // Tamil, Kannada, Malayalam and Hindi rows. This has to match
 // data_cleaning._is_letter exactly, or the
 // browser and the training pipeline are cleaning differently again.
-const KEEP = /[\p{L}\p{M}\s]/u;
+// Whitespace is Python's set, which is not JavaScript's \s.
+const KEEP = new RegExp(`[\\p{L}\\p{M}${PY_SPACE}]`, "u");
+const SPACE_RUN = new RegExp(`[${PY_SPACE}]+`, "g");
 
 /** Lowercase, keep letters and their marks in any script, collapse space. */
 export function preprocess(text) {
@@ -43,7 +46,7 @@ export function preprocess(text) {
   for (const ch of String(text).toLowerCase()) {
     if (KEEP.test(ch)) out += ch;
   }
-  return out.replace(/\s+/g, " ").trim();
+  return out.replace(SPACE_RUN, " ").trim();
 }
 
 /** Raw term counts, exactly the n-grams scikit-learn's char analyzer emits. */

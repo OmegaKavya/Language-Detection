@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert";
 import { legacyClean, legacyKept, highlightRuns, isCloseCall } from "./explain.js";
+import { preprocess } from "./detect.js";
 
 test("the legacy cleaning erases non-Latin scripts entirely", () => {
   assert.strictEqual(legacyClean("வணக்கம் உலகம்"), "");
@@ -61,6 +62,13 @@ test("the legacy cleaning uses Python's whitespace, not JavaScript's", () => {
   }
   // JavaScript's \s matches U+FEFF; Python's does not, so the old rule deleted it.
   assert.strictEqual(legacyClean("a\ufeffb"), "ab");
+});
+
+test("the detector cleans whitespace and byte order marks as Python does", () => {
+  for (const c of [0x1c, 0x1d, 0x1e, 0x1f, 0x85, 0xa0, 0x3000]) {
+    assert.strictEqual(preprocess(`a${String.fromCodePoint(c)}b`), "a b", `U+${c.toString(16)}`);
+  }
+  assert.strictEqual(preprocess("\ufeffa\ufeffb"), "ab");
 });
 
 test("without Intl.Segmenter, a mark still stays with its letter", () => {

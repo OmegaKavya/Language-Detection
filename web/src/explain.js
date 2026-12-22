@@ -1,9 +1,10 @@
 // Helpers that show the detector's reasoning on the text itself.
 
 // Python 3's \s on str, which is str.isspace. JavaScript's \s differs: it
-// leaves out U+001C to U+001F and U+0085 and adds U+FEFF, so the legacy rule
-// spells the class out rather than borrowing JavaScript's.
-const PY_SPACE = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000`;
+// leaves out U+001C to U+001F and U+0085 and adds U+FEFF, so both this rule
+// and the detector's cleaning spell the class out rather than borrowing
+// JavaScript's.
+export const PY_SPACE = String.raw`\t\n\v\f\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000`;
 const PY_SPACE_RUN = new RegExp(`[${PY_SPACE}]+`, "g");
 const PY_NOT_A_Z_OR_SPACE = new RegExp(`[^a-z${PY_SPACE}]`, "g");
 

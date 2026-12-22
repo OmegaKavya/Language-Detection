@@ -120,7 +120,7 @@ node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test s
 
 cd web && npm install && npm run dev
 
-npm test                                 # 10 tests, run inside web/
+npm test                                 # 11 tests, run inside web/
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline and the decisions
