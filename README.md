@@ -99,7 +99,8 @@ against 99.1%, so the model family was never the problem.
 
 Naive Bayes is usually overconfident, so it was measured: the same 2,053 test
 rows, whole and cut to their first few words or characters (only rows at least
-that long are used). Nothing was fitted on them.
+that long are used). Characters are counted after cleaning, spaces included.
+Nothing was fitted on them.
 
 | input | rows | right | mean stated | calibration error | stated 99% or more, and wrong |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -108,9 +109,35 @@ that long are used). Nothing was fitted on them.
 | 2 words | 2,022 | 87.9% | 85.8% | 2.6 | 1 of 1,010 |
 | 3 words | 1,904 | 95.1% | 91.9% | 3.2 | 0 of 1,137 |
 | 6 words | 1,632 | 99.0% | 97.9% | 1.1 | 1 of 1,354 |
+| 1 character | 2,053 | 37.8% | 40.7% | 4.0 | 0 of 421 |
+| 2 characters | 2,053 | 50.9% | 50.0% | 3.1 | 0 of 617 |
+| 3 characters | 2,052 | 62.3% | 62.7% | 2.7 | 0 of 672 |
+| 4 characters | 2,052 | 69.6% | 69.7% | 2.9 | 0 of 714 |
 | 5 characters | 2,052 | 73.7% | 73.1% | 1.8 | 1 of 750 |
 | 10 characters | 2,006 | 86.7% | 85.0% | 2.9 | 0 of 960 |
 | 20 characters | 1,838 | 96.8% | 94.0% | 2.8 | 0 of 1,219 |
+
+Those averages hide two different cases. Each non-Latin script here belongs to
+one language, so a character or two settles it; the ten Latin-script languages
+share their letters.
+
+| input | Latin: right | calibration error | 99% or more, and wrong | other scripts: right |
+| --- | ---: | ---: | ---: | ---: |
+| whole row | 98.8% | 1.2 | 0 of 1,293 | 100.0% |
+| 1 word | 57.6% | 6.1 | 1 of 149 | 99.2% |
+| 2 words | 82.9% | 3.8 | 1 of 413 | 99.7% |
+| 3 words | 93.2% | 4.6 | 0 of 593 | 99.8% |
+| 6 words | 98.6% | 1.5 | 1 of 930 | 100.0% |
+| 1 character | 11.9% | 5.3 | 0 of 1 | 99.2% |
+| 2 characters | 30.4% | 4.4 | 0 of 21 | 99.2% |
+| 3 characters | 46.7% | 3.9 | 0 of 66 | 99.2% |
+| 4 characters | 57.1% | 3.9 | 0 of 108 | 99.2% |
+| 5 characters | 62.8% | 2.6 | 1 of 144 | 99.3% |
+| 10 characters | 81.3% | 4.2 | 0 of 367 | 99.5% |
+| 20 characters | 95.6% | 4.0 | 0 of 688 | 99.8% |
+
+The page quotes these for the length typed, up to 11 characters, from
+`web/src/reliability.json`, which the script writes.
 
 Calibration error is the expected calibration error over 15 equal width bins, in
 percentage points. The stated figure tracks how often the answer is right, and

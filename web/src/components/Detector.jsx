@@ -3,9 +3,15 @@ import Panel from "./Panel.jsx";
 import { SAMPLES } from "../samples";
 import { label } from "../labels";
 import { highlightRuns, isCloseCall, legacyClean, legacyKept } from "../explain";
+// Times in 100 the model was right on held-out text cut to 1, 2, 3 ...
+// characters. Written by scripts/check_calibration.py.
+import RELIABILITY from "../reliability.json";
 import "./Detector.css";
 
 const pct = (v) => `${(100 * v).toFixed(1)}%`;
+
+const LATIN = new Set(["Danish", "Dutch", "English", "French", "German",
+  "Italian", "Portugeese", "Spanish", "Sweedish", "Turkish"]);
 
 // A probability short of certainty is never rounded into it.
 const odds = (v) => {
@@ -32,8 +38,12 @@ export default function Detector({ model, detect }) {
     [model, text, detect]
   );
 
-  const chars = text.trim().length;
-  const thin = result && chars < 12;
+  // Counted as the model reads it: digits and punctuation are not there.
+  const chars = result ? Array.from(result.cleaned).length : 0;
+  const latin = result && LATIN.has(result.language);
+  const right = result && RELIABILITY[latin ? "latin" : "other"][chars - 1];
+  const thin = right !== null && right !== undefined;
+  const unit = chars === 1 ? "character" : "characters";
   const close = result && !thin && isCloseCall(result.ranked);
   const runs = useMemo(
     () => (result ? highlightRuns(result.cleaned, result.evidence) : []),
@@ -89,8 +99,9 @@ export default function Detector({ model, detect }) {
             </p>
             <p className="verdict-check">
               Checked on held-out text in these seventeen languages: answers
-              given 99% or more were right more than 99 times in 100, even at
-              five characters. It cannot answer “none of these”.
+              given 99% or more were right about 99 times in 100,
+              for whole sentences and short cuts alike. It cannot answer
+              “none of these”.
             </p>
             {close && (
               <p className="verdict-warn">
@@ -103,9 +114,11 @@ export default function Detector({ model, detect }) {
             )}
             {thin && (
               <p className="verdict-warn">
-                Only {chars} characters to go on. On held-out text cut to 5
-                characters the model was right 74 times in 100, and at 10
-                characters 87.
+                Short strings are genuinely ambiguous, and this one gives the
+                model {chars} {unit} to read. Held-out{" "}
+                {latin ? "Latin-script text" : "text in the other seven scripts"} cut
+                to {chars} {unit} was identified correctly {right} times in 100.
+                {!latin && " Each of those scripts belongs to just one of the seventeen languages."}
               </p>
             )}
           </div>
