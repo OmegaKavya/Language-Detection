@@ -55,6 +55,7 @@
 
 .verdict-conf { margin: 0; color: var(--text-2); font-size: 0.92rem; }
 .verdict-conf b { color: var(--text); }
+.verdict-check { margin: 0.45rem 0 0; color: var(--text-3); font-size: 0.78rem; max-width: 46ch; }
 
 .verdict-warn {
   margin: 0.9rem 0 0; padding: 0.6rem 0.8rem;
@@ -69,7 +70,7 @@
 
 .ranked ul, .evidence-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
 
-.ranked li { display: grid; grid-template-columns: 6.5rem 1fr 3.2rem; align-items: center; gap: 0.7rem; }
+.ranked li { display: grid; grid-template-columns: 6.5rem 1fr 5.6rem; align-items: center; gap: 0.7rem; }
 .ranked-name { font-size: 0.85rem; color: var(--text-2); }
 .ranked li.top .ranked-name { color: var(--text); font-weight: 600; }
 
@@ -77,7 +78,7 @@
 .ranked-bar { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-deep), var(--accent)); }
 .ranked li.top .ranked-bar { background: linear-gradient(90deg, var(--accent), var(--accent-bright)); }
 
-.ranked-value { font-family: var(--mono); font-size: 0.76rem; color: var(--text-2); text-align: right; }
+.ranked-value { font-family: var(--mono); font-size: 0.72rem; color: var(--text-2); text-align: right; white-space: nowrap; }
 
 .evidence { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--rule-soft); }
 .evidence-note { margin: 0 0 1rem; font-size: 0.82rem; color: var(--text-3); max-width: 70ch; }
