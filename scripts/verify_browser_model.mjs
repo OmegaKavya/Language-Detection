@@ -7,7 +7,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { loadModel, detect } from "../web/src/detect.js";
+import { loadModel, detect, preprocess } from "../web/src/detect.js";
 
 const raw = JSON.parse(fs.readFileSync(new URL("../web/src/model.json", import.meta.url)));
 const holdout = JSON.parse(execFileSync(
@@ -25,8 +25,10 @@ for (let i = 0; i < holdout.texts.length; i += 1) {
   maxDelta = Math.max(maxDelta, Math.abs(got.confidence - holdout.top[i]));
 }
 const n = holdout.texts.length;
+const uncleaned = holdout.raw.filter((text, i) => preprocess(text) !== holdout.cleaned[i]).length;
 console.log(`rows            ${n}`);
 console.log(`same prediction ${agree} (${(100*agree/n).toFixed(2)}%)`);
 console.log(`max |p_js - p_sklearn| ${maxDelta.toExponential(2)}`);
 console.log(`unscored        ${nulls}`);
-process.exit(agree === n && maxDelta < 1e-4 ? 0 : 1);
+console.log(`raw rows cleaned differently ${uncleaned} of ${holdout.raw.length}`);
+process.exit(agree === n && maxDelta < 1e-4 && uncleaned === 0 ? 0 : 1);
