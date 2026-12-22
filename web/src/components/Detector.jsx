@@ -112,13 +112,19 @@ export default function Detector({ model, detect }) {
                 more text is what separates them.
               </p>
             )}
-            {thin && (
+            {thin && latin && (
               <p className="verdict-warn">
                 Short strings are genuinely ambiguous, and this one gives the
-                model {chars} {unit} to read. Held-out{" "}
-                {latin ? "Latin-script text" : "text in the other seven scripts"} cut
+                model {chars} {unit} to read. Held-out Latin-script text cut
                 to {chars} {unit} was identified correctly {right} times in 100.
-                {!latin && " Each of those scripts belongs to just one of the seventeen languages."}
+              </p>
+            )}
+            {thin && !latin && (
+              <p className="verdict-check">
+                Only {chars} {unit} to read, but the script itself settles it:
+                each script here other than Latin belongs to just one of the
+                seventeen languages. Held-out text in those scripts, cut to
+                this length, was identified correctly {right} times in 100.
               </p>
             )}
           </div>
