@@ -88,6 +88,13 @@ stratified 20% of the deduplicated raw dataset, before any cleaning, 2,054
 rows. Neither model was trained on that split, so it overlaps both training
 sets, 1,225 rows for the original model and 365 for the new one.
 
+**Confidence** is the classifier's own probability, unscaled.
+`scripts/check_calibration.py` compares it with accuracy on the held-out set,
+whole and cut short; the calibration error is between 0.8 and 4.3 percentage
+points at every length tried, so there is nothing a rescaling step would be
+worth. The table is in the README. It covers only text in the seventeen
+languages: the model has no way to say that a text is in none of them.
+
 ## Tests
 
 24 Python tests, run with `pytest`, and 11 JavaScript tests, run with `npm test`

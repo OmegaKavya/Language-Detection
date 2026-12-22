@@ -95,6 +95,33 @@ Logistic regression and a linear SVM were fitted on the same features to check
 that naive Bayes was not the limitation. Both scored below it, 98.5% and 98.8%
 against 99.1%, so the model family was never the problem.
 
+## Is the confidence honest?
+
+Naive Bayes is usually overconfident, so it was measured: the same 2,053 test
+rows, whole and cut to their first few words or characters (only rows at least
+that long are used). Nothing was fitted on them.
+
+| input | rows | right | mean stated | calibration error | stated 99% or more, and wrong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| whole row | 2,053 | 99.1% | 98.5% | 0.8 | 0 of 1,904 |
+| 1 word | 2,053 | 69.9% | 67.5% | 4.3 | 1 of 749 |
+| 2 words | 2,022 | 87.9% | 85.8% | 2.6 | 1 of 1,010 |
+| 3 words | 1,904 | 95.1% | 91.9% | 3.2 | 0 of 1,137 |
+| 6 words | 1,632 | 99.0% | 97.9% | 1.1 | 1 of 1,354 |
+| 5 characters | 2,052 | 73.7% | 73.1% | 1.8 | 1 of 750 |
+| 10 characters | 2,006 | 86.7% | 85.0% | 2.9 | 0 of 960 |
+| 20 characters | 1,838 | 96.8% | 94.0% | 2.8 | 0 of 1,219 |
+
+Calibration error is the expected calibration error over 15 equal width bins, in
+percentage points. The stated figure tracks how often the answer is right, and
+where it misses it is mostly on the cautious side, so it is shown as the model
+gives it, with no rescaling. `python scripts/check_calibration.py` prints this
+and the breakdown by stated confidence.
+
+This holds for text in the seventeen languages, from the same source as the
+training data. The model cannot answer "none of these": Finnish or Polish gets
+one of the seventeen, sometimes with high confidence.
+
 ## No server
 
 A TF-IDF character n-gram vectoriser followed by multinomial naive Bayes is a
@@ -121,6 +148,7 @@ python train_model.py                    # train, report per language, save
 python scripts/export_browser_model.py   # write web/src/model.json
 pytest                                   # 24 tests
 
+python scripts/check_calibration.py      # stated confidence against accuracy
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install
