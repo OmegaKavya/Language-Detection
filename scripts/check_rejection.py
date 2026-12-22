@@ -54,7 +54,7 @@ sys.path.insert(0, ROOT)
 from data_cleaning import preprocess_text  # noqa: E402
 from train_model import build_pipeline  # noqa: E402
 
-RULE_PATH = os.path.join(ROOT, "web", "src", "rejection.json")
+RULE_PATH = os.path.join(ROOT, "scripts", "rejection.json")
 
 MIN_LENGTH = 20
 LONG_LENGTH = 40

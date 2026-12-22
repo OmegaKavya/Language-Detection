@@ -149,6 +149,15 @@ This holds for text in the seventeen languages, from the same source as the
 training data. The model cannot answer "none of these": Finnish or Polish gets
 one of the seventeen, sometimes with high confidence.
 
+A rule for saying "probably none of the seventeen" was tried and **is not on the
+page**, because it missed one of the pass marks committed before its test. It
+flagged 71.2% of whole sentences in 18 other languages (12,966 of 18,216) and
+cost 0.1 points of accuracy on the test split (99.0% against 99.1%), but it also
+flagged 6.7% of Arabic sentences from a second source (68 of 1,012), where the
+mark was at most 2%. It does not attempt Devanagari, and caught few Norwegian
+(4.0%) or Afrikaans (1.5%) sentences. `scripts/check_rejection.py` holds the
+design, the marks and the source of the sentences.
+
 ## No server
 
 A TF-IDF character n-gram vectoriser followed by multinomial naive Bayes is a
