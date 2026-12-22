@@ -43,7 +43,8 @@ differ in vocabulary, and a short input may contain no word the model has seen.
 
 **Uniform class priors.** With fitted priors the classifier inherits the
 corpus imbalance. Once cleaning stopped deleting non-Latin scripts the feature
-space grew from ASCII to 44,000 n-grams, and Laplace smoothing spread enough
+space grew from ASCII to 44,157 n-grams on the training split (49,618 once
+combining marks were kept too), and Laplace smoothing spread enough
 mass across it that small classes could not win: German fell to 16%, with
 three quarters of its test rows predicted English, the class with the most
 training data. A language detector has no business treating English as more

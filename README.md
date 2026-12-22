@@ -52,8 +52,8 @@ non-Latin script.
 2. **Training and serving disagreed.** The app passed raw text to a model
    fitted on cleaned text. Inference imports the same function now, so there
    is one implementation and it cannot drift.
-3. **Fixing those collapsed the small classes.** Letting the scripts through
-   grew the feature space from ASCII to 44,000 n-grams, and the default
+3. **Fixing those collapsed the small classes.** Letting the scripts through grew the vocabulary from ASCII to 44,157 character
+   n-grams on the training split (49,618 once combining marks were kept too), and the default
    Laplace smoothing spread so much mass across it that German fell to 16%,
    three quarters of it predicted English, the largest class. Uniform class
    priors and `alpha=0.01` fixed it. A language detector has no business
