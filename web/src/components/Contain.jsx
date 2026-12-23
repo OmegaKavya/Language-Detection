@@ -12,7 +12,7 @@ export default class Contain extends React.Component {
   }
 
   componentDidCatch() {
-    this.box.current?.scrollIntoView({ block: "nearest" });
+    this.box.current?.scrollIntoView({ block: "center" });
   }
 
   render() {

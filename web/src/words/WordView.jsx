@@ -157,8 +157,7 @@ export default function WordView({ start, onClose }) {
     if (start.text) setText(start.text);
     setChosen(null);
     headRef.current?.focus({ preventScroll: true });
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    headRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    headRef.current?.scrollIntoView({ block: "start" });
   }, [start]);
 
   useLayoutEffect(() => {
