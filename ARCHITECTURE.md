@@ -77,15 +77,16 @@ benefit.
 ## The word view
 
 `web/src/words/` is a second model beside the first, not a change to it.
-`mixed.js`, a list of 400 words, ships with the page and decides when to offer
+`mixed.js`, two lists of 400 words together, ships with the page and decides when to offer
 the view. `WordView.jsx`, `label.js` and `words.json` are separate chunks fetched
-when it is opened, or when the address ends in `#words`.
+when it is opened, or when the address ends in `#words`. If they do not arrive,
+`Contain.jsx` shows a message in their place and the rest of the page stays.
 
 **Both is an answer.** Hindi and Punjabi share many words, and picking one would
 be a guess shown as a fact. A spelling counts as shared when native-script pages
 use the same word at like rates in both languages.
 
-**Neighbours, not words alone.** A word list alone missed eight of its pass marks
+**Neighbours, not words alone.** A word list alone missed seven of its pass marks
 and adding letter patterns still missed six. A forward and a backward pass with a small
 chance of switching met them all, for no extra download.
 
@@ -121,7 +122,7 @@ languages: the model has no way to say that a text is in none of them.
 
 ## Tests
 
-24 Python tests, run with `pytest`, and 17 JavaScript tests, run with `npm test`
+24 Python tests, run with `pytest`, and 19 JavaScript tests, run with `npm test`
 in `web/`.
 
 The Python tests cover the cleaner, the dataset and the model:
@@ -137,9 +138,10 @@ The Python tests cover the cleaner, the dataset and the model:
 The JavaScript tests cover the text highlighting, the reproduction of the
 original cleaning rule, the browser's whitespace handling and the refusal to
 answer for a script the model never saw. For the word view they cover shared
-words, one spelling read two ways, text with no words in it, where switches are
-counted, and that the view is offered for mixed text but for none of the
-seventeen samples.
+words, one spelling read two ways, punctuation between two words, contractions,
+text with no words in it, where switches are counted, and that the view is
+offered for mixed text but not for the seventeen samples or for short text in
+other languages that happens to hold one of the listed words.
 
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053

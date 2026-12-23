@@ -161,7 +161,7 @@ design, the marks and the source of the sentences.
 ## Hindi, Punjabi and English, word by word
 
 The seventeen language model knows Hindi only in its own script. Typed in
-English letters, "kya kar raha hai bhai" comes back Turkish. The page now
+English letters, "kya kar raha hai bhai" comes back Turkish. The page usually
 notices text like that and offers a second view, which gives every word its own
 language, marks words Hindi and Punjabi share as both, and shows where the
 sentence switches.
@@ -173,11 +173,11 @@ and it met all of them.
 
 | words answered correctly | right | pass mark |
 | --- | ---: | ---: |
-| Hindi words in 208 real tweets | 95.3% | 88% |
-| English words in the same tweets | 86.3% | 85% |
-| Punjabi words in written sentences | 89.5% | 75% |
-| Hindi words in written sentences | 93.0% | 75% |
-| shared words marked as both, in Punjabi and in Hindi sentences | 83.6%, 87.3% | 65% |
+| Hindi words in 208 real tweets | 95.2% | 88% |
+| English words in the same tweets | 86.7% | 85% |
+| Punjabi words in written sentences | 90.0% | 75% |
+| Hindi words in written sentences | 92.8% | 75% |
+| shared words marked as both, in Punjabi and in Hindi sentences | 82.6%, 86.5% | 65% |
 
 People labelled the tweets; the written sentences were checked by a rule. Real
 chat that mixes all three languages has not been measured. It misses many names,
@@ -185,7 +185,7 @@ counts Urdu words as Hindi, and can put a short word like "do" on the wrong
 side. [scripts/words](scripts/words/README.md) has the design, every mark, the
 limits and the sources.
 
-The view and its list, 395 kB compressed, load only when someone opens it.
+The view and its list, 398 kB compressed, load only when someone opens it.
 
 ## No server
 
@@ -217,7 +217,7 @@ python scripts/check_calibration.py      # stated confidence against accuracy
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install
-npm test                                 # 17 JavaScript tests
+npm test                                 # 19 JavaScript tests
 npm run dev
 ```
 
