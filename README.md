@@ -194,3 +194,8 @@ npm run dev
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the pipeline and the decisions
 behind it.
+
+## License
+
+The code is [MIT](LICENSE). The sentences in the dataset files were written by others and stay under their own
+terms.
