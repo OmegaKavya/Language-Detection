@@ -50,6 +50,11 @@
 .stave-word[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .stave-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
+.words-doubt {
+  margin: 1.1rem 0 0; padding: 0.7rem 0.9rem; max-width: 70ch; font-size: 0.9rem;
+  border-left: 2px solid var(--accent); background: rgba(139, 123, 255, 0.1);
+}
+
 .words-reading { min-height: 5.4em; max-width: 70ch; margin-top: 0.8rem; }
 .words-reading p { margin: 0 0 0.3rem; }
 .words-reading .words-why { color: var(--text-2); font-size: 0.92rem; }

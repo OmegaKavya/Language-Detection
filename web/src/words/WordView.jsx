@@ -233,6 +233,7 @@ export default function WordView({ start, onClose }) {
         ))}
       </div>
 
+      {unlisted && <p className="words-doubt" role="status">Few of these words are in its list, so this may be another language. It can only answer Hindi, Punjabi or English.</p>}
       <div ref={boxRef} className="staves">
         {ready && g.rows.map((row, r) => (
           <Stave key={r} {...{ row, g, tokens, labels, lanes, turns, chosen }} onChoose={setChosen} />
@@ -243,7 +244,6 @@ export default function WordView({ start, onClose }) {
       {model && (
         <div className="words-reading">
           <p aria-live="polite">{tokens.length ? summary(tokens, labels) : "Type something above, or pick an example."}</p>
-          {unlisted && <p>Few of these words are in its list, so this may be another language. It can only answer Hindi, Punjabi or English.</p>}
           {tokens.some(otherScript) && labels.some((l) => l.word) && <p>Words in other scripts are left out.</p>}
           {typed.length > MAX_WORDS && <p>Only the first {MAX_WORDS} words are read.</p>}
           {tokens.length > 0 && (
