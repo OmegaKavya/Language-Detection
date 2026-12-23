@@ -4,6 +4,8 @@ main.shell { display: grid; gap: 1.3rem; }
   padding: 1rem 1.2rem; border-left: 2px solid var(--bad);
   background: rgba(224, 86, 107, 0.1); color: var(--text-2); font-size: 0.9rem;
 }
+.contained { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.2rem; margin-top: 1.5rem; }
+.contained p { margin: 0; flex: 1 1 26ch; }
 
 .footer {
   position: relative; z-index: 1;

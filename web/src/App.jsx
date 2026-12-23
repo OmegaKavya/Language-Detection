@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import Hero from "./components/Hero.jsx";
 import Detector from "./components/Detector.jsx";
 import Finding from "./components/Finding.jsx";
+import Contain from "./components/Contain.jsx";
 import Signature from "./components/Signature.jsx";
 import SiteVideo from "./components/SiteVideo.jsx";
 import "./App.css";
@@ -50,9 +51,14 @@ export default function App() {
           <Detector model={model} detect={detect} onWords={(text) => setWords({ text })} />
         )}
         {words && (
-          <Suspense fallback={<p className="detector-status" role="status">Opening the word view…</p>}>
-            <WordView start={words} onClose={() => setWords(null)} />
-          </Suspense>
+          <Contain
+            message="The word view could not be opened. The rest of the page still works, and a reload usually brings it back."
+            onClose={() => setWords(null)}
+          >
+            <Suspense fallback={<p className="detector-status" role="status">Opening the word view…</p>}>
+              <WordView start={words} onClose={() => setWords(null)} />
+            </Suspense>
+          </Contain>
         )}
         <SiteVideo />
         <Finding />
