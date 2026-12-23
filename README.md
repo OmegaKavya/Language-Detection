@@ -205,6 +205,11 @@ times.
 
 ## Running it
 
+The Python needs 3.10 to 3.13, and `requirements.txt` pins exact versions.
+`language_detection_model.pkl` is a Python pickle, and loading a pickle can run
+any code inside it. Load only one you trained yourself or got from this
+repository.
+
 ```bash
 pip install -r requirements.txt
 
