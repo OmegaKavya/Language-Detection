@@ -3,6 +3,7 @@ import Hero from "./components/Hero.jsx";
 import Detector from "./components/Detector.jsx";
 import Finding from "./components/Finding.jsx";
 import Signature from "./components/Signature.jsx";
+import SiteVideo from "./components/SiteVideo.jsx";
 import "./App.css";
 
 export default function App() {
@@ -42,6 +43,7 @@ export default function App() {
         ) : (
           <Detector model={model} detect={detect} />
         )}
+        <SiteVideo />
         <Finding />
       </main>
       <footer className="footer">
