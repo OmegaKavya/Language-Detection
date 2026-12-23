@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-from common import read_token
+from common import pieces, read_token
 
 LANGS = ("hi", "pa", "en")
 
@@ -88,6 +88,19 @@ class Model:
         for i, p in zip(places, prob):
             raised = big[i] and mostly_small and i > 0 and tokens[i - 1][-1] not in ".!?:"
             out[i] = self.decide(words[i], p, version, raised)
+        return out
+
+    def label_whole(self, tokens, version="neighbours"):
+        """One answer per token as given, for text labelled before tokens were
+        cut. Parts that disagree make the answer "split", which is never right."""
+        parts = [pieces(t) for t in tokens]
+        answers = iter(self.label([p for ps in parts for p in ps], version))
+        out = []
+        for ps in parts:
+            got = [next(answers) for _ in ps]
+            words = [a for a in got if a[0] != "name"] or got
+            low = min(words, key=lambda a: a[1])
+            out.append(low if len({a[0] for a in words}) == 1 else ("split", low[1], low[2]))
         return out
 
     def decide(self, word, p, version, raised):

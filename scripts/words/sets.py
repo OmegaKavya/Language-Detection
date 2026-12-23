@@ -11,7 +11,7 @@ import tarfile
 import unicodedata
 import zipfile
 
-from common import bhasha, comi, part, read_token
+from common import bhasha, comi, part, pieces, read_token, tokenise
 
 COLLISIONS = set("""to main the hum are me is in us do hi so he din par let bat ban man
 tan sun mere pure use bus age fir log or be we ho no on of a i my pass tune sale jab dam
@@ -21,17 +21,26 @@ DROP = {"\u0a71": "", "\u0a70": "\u0902", "\u0a02": "\u0902", "\u0901": "\u0902"
         "\u0a3c": "", "\u0a4d": "\u094d", "\u200d": "", "\u200c": ""}
 
 
+# Letters the dot below turns into another sound. Other dotted letters are
+# often typed without the dot, so there it is dropped.
+DOTTED = {"\u0921": "\u095c", "\u0922": "\u095d", "\u0a21": "\u095c", "\u0a38": "\u0936"}
+
+
 def skeleton(word):
     """A native word in one shared alphabet, so the two scripts can be compared."""
     out = []
-    for ch in unicodedata.normalize("NFD", word):
-        if ch in DROP:
+    text = unicodedata.normalize("NFD", word)
+    for i, ch in enumerate(text):
+        if ch in DOTTED and text[i + 1:i + 2] in (NUKTA, "\u0a3c"):
+            out.append(DOTTED[ch])
+        elif ch in DROP:
             out.append(DROP[ch])
         elif "\u0a00" <= ch <= "\u0a7f":
             out.append(chr(ord(ch) - 0x0A00 + 0x0900))
         elif unicodedata.category(ch)[0] in "LM":
             out.append(ch)
-    return "".join(out)
+    # Gurmukhi writes the breathy flap as two joined letters, Devanagari as one.
+    return "".join(out).replace("\u095c\u094d\u0939", "\u095d")
 
 
 def word_lists(data):
@@ -47,7 +56,7 @@ def word_lists(data):
 def english_spellings(data):
     count = collections.Counter()
     for line in bz2.open(f"{data}/tatoeba_eng/eng.tsv.bz2", "rt", encoding="utf-8"):
-        for t in line.rstrip("\n").split("\t")[2].split():
+        for t in tokenise(line.rstrip("\n").split("\t")[2]):
             if t[:1].islower():
                 w = read_token(t)
                 if w:
@@ -61,7 +70,7 @@ def native_sets(data):
     english = english_spellings(data)
     counts, totals = {}, {}
     for lang, rs in rows.items():
-        counts[lang] = collections.Counter(s for r in rs for s in map(skeleton, r["native sentence"].split()) if s)
+        counts[lang] = collections.Counter(s for r in rs for s in map(skeleton, tokenise(r["native sentence"])) if s)
         totals[lang] = sum(counts[lang].values())
 
     def kind(native, lang):
@@ -85,14 +94,16 @@ def native_sets(data):
                 continue
             gold = []
             for a, b in zip(roman, native):
-                w = read_token(a)
-                if not w or not skeleton(b):
+                w = [x for x in map(read_token, pieces(a)) if x]
+                parts = [x for x in pieces(b) if skeleton(x)]
+                if not w or not parts:
                     gold.append(None)
-                elif w in english:
+                elif english.intersection(w):
                     note["also an English spelling"] += 1
                     gold.append(None)
                 else:
-                    k = kind(b, lang)
+                    kinds = {kind(x, lang) for x in parts}
+                    k = kinds.pop() if len(kinds) == 1 and len(w) == len(parts) else None
                     note[k or "unclear"] += 1
                     gold.append(k)
             sets[part(r["romanized sentence"], 0.25)].append((roman, gold))

@@ -15,6 +15,7 @@ import sys
 import pyarrow.parquet as pq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import tokenise  # noqa: E402
 from sets import skeleton  # noqa: E402
 
 DATA, WORK = sys.argv[1:3]
@@ -24,8 +25,8 @@ CONSONANT = {
     "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh|ch", "ज": "j|z", "झ": "jh",
     "ञ": "n", "ट": "t", "ठ": "th", "ड": "d|r", "ढ": "dh|rh", "ण": "n", "त": "t", "थ": "th", "द": "d",
     "ध": "dh", "न": "n", "प": "p", "फ": "ph|f", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r",
-    "ल": "l", "ळ": "l", "व": "v|w", "श": "sh", "ष": "sh", "स": "s", "ह": "h", "ड़": "r|d", "ऴ": "l",
-    "\u095c": "r|d"}
+    "ल": "l", "ळ": "l", "व": "v|w", "श": "sh", "ष": "sh", "स": "s", "ह": "h", "ऴ": "l",
+    "\u095c": "r|d", "\u095d": "dh|rh"}
 SIGN = {"ा": "a|aa", "ि": "i", "ी": "i|ee", "ु": "u", "ू": "u|oo", "े": "e", "ै": "ai|e", "ो": "o",
         "ौ": "au|o", "ृ": "ri", "ॅ": "e", "ॉ": "o", "ॆ": "e", "ॊ": "o"}
 VOWEL = {"अ": "a", "आ": "a|aa", "इ": "i", "ई": "i|ee", "उ": "u", "ऊ": "u|oo", "ए": "e", "ऐ": "ai|e",
@@ -78,7 +79,7 @@ def counts(folder):
             for line in text.split("\n"):
                 if line not in seen:
                     seen.add(line)
-                    w = line.split()
+                    w = tokenise(line)
                     count.update(w)
                     total += len(w)
         if total > WORDS:

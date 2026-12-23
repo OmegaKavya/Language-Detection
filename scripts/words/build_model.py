@@ -9,6 +9,7 @@ import os
 import pickle
 import re
 import sys
+from inspect import signature
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -20,7 +21,9 @@ from settings import SETTINGS  # noqa: E402
 
 WORK, OUT = (sys.argv + ["", ""])[1:3]
 # Always capitalised in English, but ordinary words.
-NOT_NAMES = re.compile(r"(?:ish|ese|ian|can|ean|day)$|^(?:january|february|april|june|july|august|september|october|november|december|french|greek|dutch|german|israeli|iraqi|united|internet|english|muslims?|hindus?|sikhs?|islam|christ\w*|god|dr|mr|mrs|ms|tv|ok|okay)$")
+NOT_NAMES = re.compile(r"(?:ish|ese|ian|can|ean|day)$|^(?:january|february|april|june|july|august|september|october|november|december|french|greek|dutch|german|israeli|iraqi|united|internet|english|muslims?|hindus?|sikhs?|islam|christ\w*|god|dr|mr|mrs|ms|tv|ok|okay|i'\w+)$")
+# scikit-learn 1.10 renamed the penalty: alpha is 1 / C.
+STRENGTH = "alpha" if "alpha" in signature(LogisticRegression).parameters else "C"
 VOCABULARY, GRAMS = SETTINGS["vocabulary"], SETTINGS["grams"]
 
 
@@ -111,7 +114,7 @@ def main():
     ys, ws = np.array(ys), np.array(ws)
     for s in range(3):
         ws[ys == s] /= ws[ys == s].sum() / len(ys) * 3
-    fit = LogisticRegression(alpha=3.0, max_iter=200, tol=1e-3).fit(x, ys, ws)
+    fit = LogisticRegression(**{STRENGTH: 3.0 if STRENGTH == "alpha" else 1 / 3.0}, max_iter=200, tol=1e-3).fit(x, ys, ws)
     weight = fit.coef_.T
     names = np.array(list(index))
     best = np.argsort(-np.abs(weight).max(1) * np.sqrt(np.asarray(x.sum(0)).ravel()))[:GRAMS]

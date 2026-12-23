@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { label, loadModel, switches } from "./label.js";
+import { label, loadModel, switches, tokenise } from "./label.js";
 import { looksMixed } from "./mixed.js";
 import { SAMPLES } from "../samples.js";
 
 const model = loadModel(JSON.parse(readFileSync(new URL("./words.json", import.meta.url), "utf8")));
-const read = (text) => label(model, text.split(" "));
+const read = (text) => label(model, tokenise(text));
 const answers = (text) => read(text).map((l) => l.answer).join(" ");
 
 test("each word gets its own language, and shared words get both", () => {
@@ -19,6 +19,16 @@ test("one spelling is read by its neighbours", () => {
   const got = read("mujhe to pata hi nahi, the plan was to go");
   assert.strictEqual(got[1].answer, "hi");
   assert.strictEqual(got[8].answer, "en");
+});
+
+test("punctuation between letters parts two words, and an apostrophe does not", () => {
+  assert.deepStrictEqual(tokenise("mujhe pata hi nahi,the plan"), ["mujhe", "pata", "hi", "nahi,", "the", "plan"]);
+  assert.deepStrictEqual(tokenise(" I'm at U.S. https://a.co/x-y covid-19 "), ["I'm", "at", "U.S.", "https://a.co/x-y", "covid-19"]);
+  assert.strictEqual(answers("mujhe pata hi nahi,the plan was good"), answers("mujhe pata hi nahi, the plan was good"));
+});
+
+test("I'm, I'll, I've and I'd are English, not names", () => {
+  assert.strictEqual(answers("yes I'm sure I'll go and I've said I'd wait"), Array(10).fill("en").join(" "));
 });
 
 test("numbers, handles, links and other scripts are never given a language", () => {
@@ -37,5 +47,6 @@ test("the word view is offered for mixed text and for none of the seventeen samp
     assert.ok(looksMixed(text), text);
   }
   for (const { language, text } of SAMPLES) assert.ok(!looksMixed(text), language);
-  assert.ok(!looksMixed(""));
+  // One marker that is also a word elsewhere is not enough, however short the text.
+  for (const text of ["El mar es azul", "kar yağıyor", "ik kom je haal", ""]) assert.ok(!looksMixed(text), text);
 });

@@ -13,7 +13,7 @@ import sys
 import pyarrow.parquet as pq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import adult, comi, part, read_token  # noqa: E402
+from common import adult, comi, part, read_token, tokenise  # noqa: E402
 
 DATA, WORK = sys.argv[1:3]
 random.seed(7)
@@ -35,7 +35,7 @@ def web(path, limit=None, skip=()):
                 if key in seen or len(key) < 8:
                     continue
                 seen.add(key)
-                raw = line.split()
+                raw = tokenise(line)
                 words = [read_token(t) for t in raw]
                 keep = [w for w in words if w]
                 if len(keep) < 2:
@@ -51,11 +51,11 @@ def web(path, limit=None, skip=()):
 
 def count_caps(raw, words, caps):
     """Which words are capitalised inside lines that are mostly lowercase."""
-    inner = [(t, w) for t, w in zip(raw[1:], words[1:]) if w]
-    big = sum(t[:1].isupper() for t, _ in inner)
+    inner = [(t, w, before) for t, w, before in zip(raw[1:], words[1:], raw) if w]
+    big = sum(t[:1].isupper() for t, _, _ in inner)
     if not inner or big > 0.4 * len(inner):
         return
-    for (t, w), before in zip(inner, raw):
+    for t, w, before in inner:
         if before[-1] in ".!?:|\"":
             continue
         caps[(w, t[:1].isupper() and not t.isupper())] += 1
@@ -72,7 +72,7 @@ def main():
     sentences = [l.rstrip("\n").split("\t")[2] for l in bz2.open(f"{DATA}/tatoeba_eng/eng.tsv.bz2", "rt", encoding="utf-8")]
     random.shuffle(sentences)
     for s in sentences:
-        raw = s.split()
+        raw = tokenise(s)
         words = [read_token(t) for t in raw]
         count_caps(raw, words, caps_e)
         words = [w for w in words if w]

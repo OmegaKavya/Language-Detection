@@ -21,6 +21,20 @@ function fold(token) {
     .replace(/(.)\1\1+/gu, "$1$1");
 }
 
+// Punctuation between two letters.
+const GAP = /(\p{L}[\p{M}\p{Cf}]*)([^\p{L}\p{N}\p{M}\p{Cf}][^\p{L}\p{N}]*)(?=\p{L})/gu;
+
+/** A token cut where punctuation stands between two letters: "nahi,the" is two
+ *  words. An apostrophe joins, links and handles stay whole, and so does a run
+ *  of single letters such as "U.S.". */
+export function pieces(token) {
+  if (NOT_WORD.test(token)) return [token];
+  const cut = token.replace(GAP, (all, _, gap) => (/^['\u2019\u2018\u00b4`]$/.test(gap) ? all : `${all}\n`)).split("\n");
+  return cut.length === (token.match(/\p{L}/gu) || []).length ? [token] : cut;
+}
+
+export const tokenise = (text) => text.split(/\s+/).filter(Boolean).flatMap(pieces);
+
 /** The word inside a token, or null for a number, handle, tag or link. */
 export function readToken(token) {
   if (NOT_WORD.test(token)) return null;

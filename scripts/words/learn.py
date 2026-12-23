@@ -73,9 +73,9 @@ def main():
     tally = {k: collections.Counter(w for l in data[k] for w in l) for k in ("hin", "pan", "eng")}
     for _, tokens, gold, _ in data["comi_train"]:
         for t, g in zip(tokens, gold):
-            w = read_token(t)
-            if w and g in ("hi", "en"):
-                from_tweets[(w, g)] += 1
+            for w in map(read_token, pieces(t)):
+                if w and g in ("hi", "en"):
+                    from_tweets[(w, g)] += 1
     vocabulary = collections.Counter()
     for k in tally:
         vocabulary.update(tally[k])
@@ -134,6 +134,6 @@ def main():
 
 import os  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import read_token  # noqa: E402
+from common import pieces, read_token  # noqa: E402
 
 main()

@@ -83,8 +83,9 @@ export default function Detector({ model, detect, onWords }) {
       {mixed ? (
         <div className="detector-mixed" role="status">
           <p>
-            This looks like Hindi or Punjabi typed in English letters, which is
-            not one of the seventeen, so the answer below will not fit it.
+            This may be Hindi or Punjabi typed in English letters. If it is,
+            the answer below will not fit, because that is not one of the
+            seventeen.
           </p>
           <button type="button" onClick={() => onWords(text)}>See the language of each word</button>
         </div>

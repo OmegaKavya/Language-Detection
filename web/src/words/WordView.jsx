@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Panel from "../components/Panel.jsx";
-import { label, LANGS, loadModel, switches } from "./label.js";
+import { label, LANGS, loadModel, switches, tokenise } from "./label.js";
 import RESULTS from "./results.json";
 import "./WordView.css";
 
@@ -175,7 +175,7 @@ export default function WordView({ start, onClose }) {
     area.style.height = `${area.scrollHeight}px`;
   }, [text, width, fonts]);
 
-  const typed = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
+  const typed = useMemo(() => tokenise(text), [text]);
   const tokens = useMemo(() => typed.slice(0, MAX_WORDS), [typed]);
   const labels = useMemo(() => (model ? label(model, tokens) : []), [model, tokens]);
   const g = useMemo(() => (width ? layout(tokens, width) : null), [tokens, width, fonts]);
