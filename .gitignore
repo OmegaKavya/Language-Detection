@@ -8,3 +8,6 @@ venv/
 /web/node_modules/
 /web/dist/
 .firebase/
+
+# Crude words left out of the word list, kept local
+/scripts/words/leave_out.json
