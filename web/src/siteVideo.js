@@ -12,4 +12,7 @@ export const VIDEO_BASE = "https://omegakavya.github.io/videos/language-detectio
 // While `seconds` is 0 the page shows no video and no empty space. `about`
 // tells a screen reader what the pictures show: the video has music and no
 // speech.
-export const siteVideo = { seconds: 0, about: "" };
+export const siteVideo = {
+  seconds: 44,
+  about: "Hello is written in seventeen languages, a line that keeps only the letters a to z wipes out seven of them, and when it crosses back they return; then the site names the language of a typed sentence, says how sure it is and shows which letters gave it away.",
+};

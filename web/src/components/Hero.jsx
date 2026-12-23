@@ -1,4 +1,5 @@
 import React from "react";
+import SiteVideo from "./SiteVideo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import "./Hero.css";
 
@@ -20,6 +21,8 @@ export default function Hero() {
           Seventeen languages, told apart by their character patterns alone.
           The model runs entirely in this tab: no server, no request, no wait.
         </p>
+
+        <SiteVideo link />
 
         <dl className="hero-stats">
           <div>
