@@ -123,7 +123,7 @@ languages: the model has no way to say that a text is in none of them.
 
 ## Tests
 
-24 Python tests, run with `pytest`, and 20 JavaScript tests, run with `npm test`
+24 Python tests, run with `pytest`, and 21 JavaScript tests, run with `npm test`
 in `web/`.
 
 The Python tests cover the cleaner, the dataset and the model:
@@ -136,7 +136,8 @@ The Python tests cover the cleaner, the dataset and the model:
 - The classifier's priors are uniform.
 - A raw German sentence is recognised once it has been through the cleaner.
 
-The JavaScript tests cover the text highlighting, the reproduction of the
+The JavaScript tests cover the text highlighting, the cut that keeps a long
+quote short, the reproduction of the
 original cleaning rule, the browser's whitespace handling and the refusal to
 answer for a script the model never saw. For the word view they cover shared
 words, one spelling read two ways, links, hyphens and punctuation between words,
@@ -151,6 +152,9 @@ exactly as `data_cleaning.py` does. It currently agrees on every row,
 with probabilities within 1.9e-7. It gets scikit-learn's answers by running
 `scripts/holdout_predictions.py`, so it needs the Python requirements as well
 as Node; set `PYTHON` to use an interpreter other than `python3`.
+
+GitHub Actions runs all three, and the build, on every push to `main` and on
+every pull request (`.github/workflows/test.yml`).
 
 ## Deployment
 

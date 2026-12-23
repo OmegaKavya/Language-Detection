@@ -222,7 +222,7 @@ python scripts/check_calibration.py      # stated confidence against accuracy
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install
-npm test                                 # 20 JavaScript tests
+npm test                                 # 21 JavaScript tests
 npm run dev
 ```
 
