@@ -7,7 +7,6 @@ import gzip
 import json
 import os
 import pickle
-import re
 import sys
 from inspect import signature
 
@@ -21,7 +20,21 @@ from settings import SETTINGS  # noqa: E402
 
 WORK, OUT = (sys.argv + ["", ""])[1:3]
 # Always capitalised in English, but ordinary words.
-NOT_NAMES = re.compile(r"(?:ish|ese|ian|can|ean|day)$|^(?:january|february|april|june|july|august|september|october|november|december|french|greek|dutch|german|israeli|iraqi|united|internet|english|muslims?|hindus?|sikhs?|islam|christ\w*|god|dr|mr|mrs|ms|tv|ok|okay|i'\w+)$")
+NOT_NAMES = set("""monday tuesday wednesday thursday friday saturday sunday january february april june july august
+september october november december african albanian algerian american arab arabian arabic armenian
+asian australian austrian azerbaijani bangladeshi basque belarusian belgian bengali berber bosnian
+brazilian british bulgarian burmese cambodian canadian cantonese caribbean catalan caucasian chilean
+chinese colombian croatian cuban czech danish dutch egyptian english estonian ethiopian european
+filipino finnish flemish french galician georgian german greek gujarati hawaiian hebrew hindi
+hungarian icelandic indian indonesian iranian iraqi irish israeli italian jamaican japanese jewish
+kannada kashmiri kenyan korean kurdish kuwaiti latin latvian lebanese libyan lithuanian macedonian
+malayalam malaysian maltese marathi mediterranean mexican mongolian moroccan nepalese nepali nigerian
+norwegian pakistani palestinian persian peruvian polish portuguese prussian punjabi romanian russian
+sanskrit saudi scandinavian scottish serbian siberian sicilian sinhalese slovak slovenian somali
+spanish sudanese swedish swiss syrian taiwanese tamil telugu thai tibetan tunisian turkish ukrainian
+urdu venezuelan victorian vietnamese welsh yiddish anglican christian christianity christians
+christmas democrat hindu hindus islam islamic jews muslim muslims republican sikh sikhs god internet
+united dr mr mrs ms tv ok okay""".split())
 # scikit-learn 1.10 renamed the penalty: alpha is 1 / C.
 STRENGTH = "alpha" if "alpha" in signature(LogisticRegression).parameters else "C"
 VOCABULARY, GRAMS = SETTINGS["vocabulary"], SETTINGS["grams"]
@@ -126,7 +139,7 @@ def main():
     # Those capitalised less often count only when typed with a capital.
     def capital(least):
         return {w for (w, up), n in caps.items() if up and n >= 5 and len(w) >= 3
-                and n / (n + caps[(w, False)]) >= least and not NOT_NAMES.search(w)}
+                and n / (n + caps[(w, False)]) >= least and w not in NOT_NAMES and not w.startswith("i'")}
     is_name = capital(SETTINGS["name_share"])
     may_be = capital(SETTINGS["capital_share"]) - is_name
 

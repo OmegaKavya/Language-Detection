@@ -7,40 +7,9 @@
 // scripts/words/model.py is the same thing in Python, and
 // scripts/words/check_browser.mjs holds the two together.
 
+import { readToken } from "./read.js";
+
 export const LANGS = ["hi", "pa", "en"];
-
-const NOT_WORD = /^(?:[@#].*|.*(?::\/\/|www\.|\.com|\.co(?![\p{L}\p{N}_])|@).*|[^A-Za-z]*\p{Nd}.*)$/u;
-const WORD = /[a-z]+(?:'[a-z]+)*/g;
-
-function fold(token) {
-  return token
-    .replace(/[\u2019\u2018\u00b4`]/g, "'")
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/\p{M}/gu, "")
-    .replace(/(.)\1\1+/gu, "$1$1");
-}
-
-// Punctuation between two letters.
-const GAP = /(\p{L}[\p{M}\p{Cf}]*)([^\p{L}\p{N}\p{M}\p{Cf}][^\p{L}\p{N}]*)(?=\p{L})/gu;
-
-/** A token cut where punctuation stands between two letters: "nahi,the" is two
- *  words. An apostrophe joins, links and handles stay whole, and so does a run
- *  of single letters such as "U.S.". */
-export function pieces(token) {
-  if (NOT_WORD.test(token)) return [token];
-  const cut = token.replace(GAP, (all, _, gap) => (/^['\u2019\u2018\u00b4`]$/.test(gap) ? all : `${all}\n`)).split("\n");
-  return cut.length === (token.match(/\p{L}/gu) || []).length ? [token] : cut;
-}
-
-export const tokenise = (text) => text.split(/\s+/).filter(Boolean).flatMap(pieces);
-
-/** The word inside a token, or null for a number, handle, tag or link. */
-export function readToken(token) {
-  if (NOT_WORD.test(token)) return null;
-  const found = fold(token).match(WORD);
-  return found ? found.join("") : null;
-}
 
 function bytes(base64) {
   const binary = atob(base64);

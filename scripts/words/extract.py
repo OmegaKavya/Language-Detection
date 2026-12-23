@@ -8,6 +8,7 @@ import collections
 import os
 import pickle
 import random
+import re
 import sys
 
 import pyarrow.parquet as pq
@@ -19,6 +20,7 @@ DATA, WORK = sys.argv[1:3]
 random.seed(7)
 HIN_WORDS = 7_000_000
 ENG_WORDS = 9_000_000
+LETTER_FIRST = re.compile(r"\W*[^\W\d_][-\u2010\u2011]")
 
 
 def web(path, limit=None, skip=()):
@@ -56,7 +58,8 @@ def count_caps(raw, words, caps):
     if not inner or big > 0.4 * len(inner):
         return
     for t, w, before in inner:
-        if before[-1] in ".!?:|\"":
+        # The capital of "T-shirt" and "X-ray" is the letter's own.
+        if before[-1] in ".!?:|\"" or LETTER_FIRST.match(t):
             continue
         caps[(w, t[:1].isupper() and not t.isupper())] += 1
 

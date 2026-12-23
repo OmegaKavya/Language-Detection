@@ -41,7 +41,7 @@ def main():
     answers, cut = [], 0
     for k in "ABCE":
         for whole, _ in data[k]:
-            tokens = [p for t in whole for p in pieces(t)]
+            tokens = [p for t in whole for p in pieces(t, m.index)]
             cut += len(tokens) - len(whole)
             a = m.label(tokens)
             answers.append({"tokens": tokens, "answers": [x[0] for x in a], "sure": [x[1] for x in a]})

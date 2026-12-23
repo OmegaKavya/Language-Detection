@@ -11,7 +11,8 @@ import unicodedata
 import zipfile
 
 WORD = re.compile(r"[a-z]+(?:'[a-z]+)*")
-NOT_WORD = re.compile(r"^(?:[@#].*|.*(?:://|www\.|\.com|\.co\b|@).*|[^A-Za-z]*\d.*)$")
+NOT_WORD = re.compile(r"^(?:[@#].*|.*(?:://|[wW]{3}\.|\w\.(?:com|co|in|org|net|COM|CO|IN|ORG|NET)(?!\w)|@).*|[^A-Za-z]*\d.*)$")
+HYPHENS = ("-", "\u2010", "\u2011")
 WHOLE = re.compile(r"^\W*[^\W_]*\W*$")
 RUN = re.compile(r"(.)\1\1+")
 QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u00b4": "'", "`": "'"})
@@ -20,31 +21,50 @@ QUOTES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u00b4": "'", "`": "'"})
 def fold(token):
     """Lowercase, plain letters, and no letter more than twice in a row."""
     token = unicodedata.normalize("NFKD", token.translate(QUOTES)).lower()
-    token = "".join(ch for ch in token if not unicodedata.combining(ch))
+    token = "".join(ch for ch in token if unicodedata.category(ch)[0] != "M")
     return RUN.sub(r"\1\1", token)
 
 
 @functools.lru_cache(1 << 18)
-def pieces(token):
-    """A token cut where punctuation stands between two letters: "nahi,the" is
-    two words. An apostrophe joins, links and handles stay whole, and so does
-    a run of single letters such as "U.S."."""
-    if WHOLE.match(token) or NOT_WORD.match(token):
-        return (token,)
+def _split(token):
+    """Where punctuation stands between two letters, and what it is."""
     kind = [unicodedata.category(ch)[0] if unicodedata.category(ch) != "Cf" else "M" for ch in token]
     letters = [i for i, k in enumerate(kind) if k == "L"]
-    cuts = [0]
+    gaps = []
     for a, b in zip(letters, letters[1:]):
         gap = [i for i in range(a + 1, b) if kind[i] != "M"]
         if gap and all(kind[i] != "N" for i in gap) and token[gap[0]:b].translate(QUOTES) != "'":
-            cuts.append(b)
-    if len(cuts) == len(letters):
+            gaps.append((b, token[gap[0]:b]))
+    return len(letters), gaps
+
+
+def pieces(token, known=()):
+    """A token cut where punctuation stands between two letters: "nahi,the" is
+    two words. An apostrophe joins, links and handles stay whole, and so does
+    a run of single letters such as "U.S.". A hyphen joins when either side is
+    one letter, as in "x-ray", or when the joined spelling is in `known`."""
+    if WHOLE.match(token) or NOT_WORD.match(token):
         return (token,)
-    return tuple(token[a:b] for a, b in zip(cuts, cuts[1:] + [len(token)]))
+    letters, gaps = _split(token)
+    if len(gaps) + 1 == letters:
+        return (token,)
+    ends = [0] + [at for at, _ in gaps] + [len(token)]
+    parts = [token[a:b] for a, b in zip(ends, ends[1:])]
+    out = [parts[0]]
+    for before, part, (_, gap) in zip(parts, parts[1:], gaps):
+        if gap in HYPHENS and (single(before) or single(part) or read_token(before + part) in known):
+            out[-1] += part
+        else:
+            out.append(part)
+    return tuple(out)
 
 
-def tokenise(text):
-    return [p for t in text.split() for p in pieces(t)]
+def single(part):
+    return sum(unicodedata.category(ch)[0] == "L" for ch in part) == 1
+
+
+def tokenise(text, known=()):
+    return [p for t in text.split() for p in pieces(t, known)]
 
 
 def read_token(token):

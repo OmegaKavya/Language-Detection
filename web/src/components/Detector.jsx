@@ -52,6 +52,8 @@ export default function Detector({ model, detect, onWords }) {
   );
   const legacy = useMemo(() => legacyClean(text), [text]);
   const mixed = useMemo(() => looksMixed(text), [text]);
+  // The word view starts on what was typed, but not on one of the samples here.
+  const own = text.trim() && !SAMPLES.some((s) => s.text === text);
   const kept = useMemo(() => legacyKept(text), [text]);
 
   return (
@@ -92,7 +94,7 @@ export default function Detector({ model, detect, onWords }) {
       ) : (
         <p className="detector-words">
           Mixing Hindi, Punjabi and English?{" "}
-          <button type="button" onClick={() => onWords("")}>See the language of each word</button>
+          <button type="button" onClick={() => onWords(own ? text : "")}>See the language of each word</button>
         </p>
       )}
 

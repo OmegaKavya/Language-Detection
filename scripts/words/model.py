@@ -93,7 +93,7 @@ class Model:
     def label_whole(self, tokens, version="neighbours"):
         """One answer per token as given, for text labelled before tokens were
         cut. Parts that disagree make the answer "split", which is never right."""
-        parts = [pieces(t) for t in tokens]
+        parts = [pieces(t, self.index) for t in tokens]
         answers = iter(self.label([p for ps in parts for p in ps], version))
         out = []
         for ps in parts:

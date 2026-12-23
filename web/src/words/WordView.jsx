@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Panel from "../components/Panel.jsx";
-import { label, LANGS, loadModel, switches, tokenise } from "./label.js";
+import { label, LANGS, loadModel, switches } from "./label.js";
+import { tokenise } from "./read.js";
 import RESULTS from "./results.json";
 import "./WordView.css";
 
@@ -16,10 +17,14 @@ const LANE = { hi: 0, both: 1, pa: 2, en: 3 };
 const LANES = ["Hindi", "Both", "Punjabi", "English"];
 const MAX_WORDS = 80;
 const SURE = 0.9;
+// Below this share of words found in the list, the text is likely in some other
+// language. Most Hindi, Punjabi and English is far above it.
+const FOUND = 0.6;
 
 const percent = (v) => (v > 0.99 ? "over 99%" : v < 0.01 ? "under 1%" : `${Math.round(100 * v)}%`);
 const trim = (t) => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || t;
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+const otherScript = (t) => /[^\p{Script=Latin}\P{L}]/u.test(t);
 const doubtful = (l) => l.answer !== "name" && l.sure < SURE;
 
 let canvas;
@@ -51,7 +56,10 @@ function summary(tokens, labels) {
   labels.forEach((l) => { count[l.answer] = (count[l.answer] || 0) + 1; });
   const parts = [["hi", "Hindi"], ["pa", "Punjabi"], ["both", "in both"], ["en", "English"]]
     .filter(([k]) => count[k]).map(([k, n]) => `${count[k]} ${n}`);
-  if (!parts.length) return "No words it can place yet.";
+  const other = tokens.some(otherScript);
+  if (!parts.length) {
+    return other ? "This view reads only English letters, so there is nothing here it can place." : "No words it can place yet.";
+  }
   const found = switches(labels);
   if (!found.length) return `${list(parts)}.${LANGS.some((k) => count[k]) ? " No switches." : ""}`;
   const times = ["once", "twice"][found.length - 1] ?? `${found.length} times`;
@@ -64,7 +72,7 @@ function why(model, token, l) {
   const w = trim(token);
   if (l.answer === "name") {
     if (l.word) return `“${w}” is usually written with a capital inside a sentence, so it is read as a name.`;
-    return /[^\p{Script=Latin}\P{L}]/u.test(w)
+    return otherScript(w)
       ? `“${w}” is not in English letters, which are all this view reads.`
       : `“${w}” holds no word to read, so it is left out.`;
   }
@@ -120,7 +128,7 @@ function Stave({ row, g, tokens, labels, lanes, turns, chosen, onChoose }) {
             className={`stave-word ${l.answer}`}
             style={{ fontSize: g.size, maxWidth: g.width - g.left, transform: `translate(${b.x}px, ${y(lanes[b.i]) - g.size - 5}px)` }}
             aria-pressed={chosen === b.i}
-            aria-label={`${tokens[b.i]}, ${NAME[l.answer]}${doubtful(l) ? `, ${percent(l.sure)} sure` : ""}`}
+            aria-label={`${tokens[b.i]}, ${otherScript(tokens[b.i]) && !l.word ? "not in English letters" : NAME[l.answer]}${doubtful(l) ? `, ${percent(l.sure)} sure` : ""}`}
             onClick={() => onChoose(chosen === b.i ? null : b.i)}
           >
             <span>{tokens[b.i]}</span>
@@ -174,7 +182,7 @@ export default function WordView({ start, onClose }) {
     area.style.height = `${area.scrollHeight}px`;
   }, [text, width, fonts]);
 
-  const typed = useMemo(() => tokenise(text), [text]);
+  const typed = useMemo(() => tokenise(text, model?.index), [text, model]);
   const tokens = useMemo(() => typed.slice(0, MAX_WORDS), [typed]);
   const labels = useMemo(() => (model ? label(model, tokens) : []), [model, tokens]);
   const g = useMemo(() => (width ? layout(tokens, width) : null), [tokens, width, fonts]);
@@ -184,6 +192,8 @@ export default function WordView({ start, onClose }) {
   const lanes = [];
   let at = labels.map((l) => LANE[l.answer]).find((v) => v !== undefined) ?? 1;
   labels.forEach((l) => { at = LANE[l.answer] ?? at; lanes.push(at); });
+  const words = labels.filter((l) => l.word);
+  const unlisted = words.length >= 3 && words.filter((l) => l.known).length < FOUND * words.length;
   const turns = new Set(switches(labels).map((s) => s.at));
 
   const pick = (sentence) => { setText(sentence); setChosen(null); };
@@ -233,6 +243,8 @@ export default function WordView({ start, onClose }) {
       {model && (
         <div className="words-reading">
           <p aria-live="polite">{tokens.length ? summary(tokens, labels) : "Type something above, or pick an example."}</p>
+          {unlisted && <p>Few of these words are in its list, so this may be another language. It can only answer Hindi, Punjabi or English.</p>}
+          {tokens.some(otherScript) && labels.some((l) => l.word) && <p>Words in other scripts are left out.</p>}
           {typed.length > MAX_WORDS && <p>Only the first {MAX_WORDS} words are read.</p>}
           {tokens.length > 0 && (
             <p className="words-why">
@@ -248,7 +260,7 @@ export default function WordView({ start, onClose }) {
           <p>Each language has its own line. Words that Hindi and Punjabi share, like hai and nahi, sit between the two and carry both threads. A ring marks a switch.</p>
           <p>A dotted thread with a figure means less than 90% sure. A word in grey italics is one it will not guess. Names and numbers stay on whichever line you were on.</p>
           <h3>What it gets wrong</h3>
-          <p>Short words that exist in two languages, such as do, hun and to, can land on the wrong line. It misses many names, counts Urdu words as Hindi, and will sometimes guess at a word that means nothing.</p>
+          <p>Short words that exist in two languages, such as do, hun and to, can land on the wrong line. Text in any fourth language is still shared out among these three. It misses many names, counts Urdu words as Hindi, and will sometimes guess at a word that means nothing.</p>
         </section>
         <section>
           <h3>How often it is right</h3>

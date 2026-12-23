@@ -1,43 +1,66 @@
+import { readToken, tokenise } from "./read.js";
+
 // Does this look like Hindi or Punjabi typed in English letters?
 //
 // The seventeen language model has no answer for that, so the page offers the
-// word view instead. The words are common in romanised Hindi or Punjabi, rare
-// in English, and absent from the detector's training text in its ten Latin
-// script languages. A clear one was not found in English at all, nor in any
-// other language written in Latin letters, so in a very short text it is
-// enough alone.
-// scripts/words/markers.py picks both lists and measures the rule.
+// word view instead. The words are common in romanised Hindi or Punjabi, and
+// are not English words, names, or words of the detector's training text in its
+// ten Latin script languages. A clear one was not found in any other language
+// written in Latin letters either, so in a very short text it is enough alone.
+// The small words are common in other languages too and only count beside one of
+// the rest.
+// scripts/words/markers.py picks the lists and measures the rule.
 const CLEAR = new Set(`
-aaj aaja aap aapka aapke aapki aapko aapne aave aaya aayi abhi accha achha adhik akh akhan
-akhiyan alag apane apko apna apne apni bahut balliye bhai bhar bhav bhul billo chahe chahie
-chahiye chahte chale dard dekh dekha dekhi deta dosto dukh gabru gaddi galat geya grah haan
-hamare hamesha hoga hogi hoye hoyi ikk ishq iske isliye isme jaane jaata jaave jad jado jadon
-jagah jaise jaldi jande jandi jarur jatt jatta jatti jaye jayega jeha jehde jind jinna jisse
-jithe jivan jyada kabhi kaise karane karde kardi karke kaun kehnde khatam khush khushi kithe
-kiya kiye kuchh kuj kujh kyon kyun lagdi lagta lekar logon mainu matlab mujhe munde mundeya
-naheen nahin nikal ohde ohna ohnu paani pahle pasand payi pehla pehlan pehle phir prakar pyaar
-pyar rahe rakh rakhda rakhe rakhi rashi rehnda saah saanu saath sabhi sabse sach sadde sahi
-sajna sakti samajh sarkar sath sharir shayari shri sirf soch sohneya sohniye sukh tainu tatha
-theek thoda tuhanu unke upar uske uski utte vaar vah vekh vich vichon vyakti yaaran yah zindagi
+aaj aaja aap aapka aapke aapki aapko aapne aave aayi abhi accha achha adhik agge ajj akh akhan
+akhiyan anusar apane apko apna apni aunda aundi bahot baithe balliye banaya bhai bhav bhee bhul
+bilkul billo chahe chahie chahiye chahte cheez chhad dekh dekha dekhi dekhne dekho dhyan dukh
+dvara ehna gabru galat geya goriye grah haan hamare hamesha hogi hokar hoye hoyi ikk ishq isliye
+isme itni jaanda jaane jaave jado jadon jagah jaldi jande jandi jankari jarur jaruri jatak jatt
+jatti jaye jayega jeha jehde jehi jisse jithe jivan jyada kabhi kadd kahi kaise karane karde
+kardi karega karenge karke kaun kehna kehnda kehnde kehndi khatam khud khush kinna kitte kiya
+kuchh kudiye kuj kujh kyon kyonki kyun ladki lagdi lagge lagn lagta likh likha lyi madad milta
+mitran muh mujhe munde mundeya naheen nahin nahio neend nikal ohde ohnu paani pahle pasand payi
+pehla pehlan pehle pehli phir pichhe poori prakar prapt pyaar pyar raah rahe rakha rakhda rakhdi
+rakhe rakheya rehna rehnda rehnde rehndi rha saah saanu saath sabhi sabse sadde sakti samajh
+samne sath sharir shayari shehar shukra sirf soch sohneya sohni sohniye sthan sthit supne tatha
+teriyan thoda thodi tuhade tuhanu tujhe tumhare unhe unhonne unke unki upar uske uski utte vaar
+vah vekh vich vichon vyakti yaaran zindagi
 `.trim().split(/\s+/));
 
 const MARKERS = new Set(`
-aaye adi agar aisa aise aisi ajj andar apke asi assi aur aya baad baar baare baat baba bada
-badal bade badi bahar banane bande bani bharat bhi bina bol boli chal cho dena dene desh desi
-dete dhan ditta diya diyan dono duniya evan gai gal gall gallan gaya gaye gayi ghar guru gya gye
-gyi haal hain haye hona hone honge honi hoon hor hota hote hoti hove hoya hua hue hum hunda
-hundi isi iska isse itna jaa jaan jaana jaani jana janda janta jata jate jati jee jio jis kaam
-kab kade kadi kafi kaha kai kal kar kara karan karda kare kari kariye karna karne karo karta
-karte karti kee keh keha kha khud kis kise kisi kita koi kol koyi kuch kudi kya kyu laga lagda
-lage lagi lai lakh layi lekin lena lete leya liya liye maa maan maine mana mar meri mila munda
-naa naal nahi nai nal nhi paa paas paise pani pata piche pind pta pura puri putt raat rab rabb
-raha rahi raja reh reha roop saade saal saare saari sab sada sadi sakta sakte samay sanu sare
-sari shani shuru surya taan tarah tera tere teri tey tha thi tod toh tum tusi uska wal wala wale
-wali wangu wich woh yaad yaar yaara yaari yadi yaha yahan yahi yeh zyada
+aane aata aate aati aaya aaye aisa aise aisi alag andar apke apne asin aur baad baare baat baki
+banane bhi bol boli chala chale chup dena desh deta dete dila ditta diyan dono dosto duniya gai
+gallan gaye gayi ghar gye gyi haal hona honge honi hota hote hunda iska iske isse itna jaa jaana
+jaata jad jaise janda janm janta jao jata jate jatta jave jee jind jis kaam kad kade kadi kafi
+kahan kal karda kare kariye karna karne karni karta karte karti kayi kde keh keha khad kise kita
+kiti kiye koyi kuch kude kudi kya laa laga lagda lage lagi laye layi lekar leke lekin leya liya
+liye logon lok maa mainu maut mitti naal nahi nai naiyo nal nhi ohi ohna paa paas paise paya
+paye piche poora pura puri raat rabb raha rahi reha saade saadi saaf saal saare saari sach sadi
+sahi sakda sakta sakte samay sanu shuru taan taare tainu tarah tere tey thi thik toh tusi unka
+uska usse wala wangu waqt warga wich woh yaad yaar yaara yaari yadi yaha yahi yeh yog zyada
 `.trim().split(/\s+/));
 
+const SMALL = new Set(`
+aa ab ae agar bahut bas ch eh ek gal gaya hai hain hi ho hoga hone ja jab jo ka kam kar ke ki
+kisi ko koi log mai mein mera meri naam ni pata pe sab ta tak tan tenu tera tha ton tu wale yah
+ye
+`.trim().split(/\s+/));
+
+const known = (word) => CLEAR.has(word) || MARKERS.has(word) || SMALL.has(word);
+
+/** The listed word in a token, if any. "kyaaa" counts as "kya". */
+function listed(token) {
+  const word = readToken(token) ?? "";
+  if (known(word)) return word;
+  const plain = /(.)\1\1/u.test(token.toLowerCase()) ? word.replace(/(.)\1+/g, "$1") : word;
+  return known(plain) ? plain : null;
+}
+
 export function looksMixed(text) {
-  const words = text.toLowerCase().match(/\p{L}+/gu) || [];
-  const found = [...new Set(words.filter((w) => CLEAR.has(w) || MARKERS.has(w)))];
-  return found.length >= 2 || (words.length <= 4 && found.some((w) => CLEAR.has(w)));
+  const words = tokenise(text).filter((t) => /\p{L}/u.test(t));
+  const found = [...new Set(words.map(listed).filter(Boolean))];
+  const picked = found.filter((w) => !SMALL.has(w));
+  return picked.length >= 2
+    || (picked.length === 1 && found.length >= 3 && 4 * found.length >= words.length)
+    || (words.length <= 4 && picked.some((w) => CLEAR.has(w)));
 }
