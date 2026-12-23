@@ -1,0 +1,14 @@
+{
+  "tweets": {
+    "hindi": 95.35,
+    "english": 86.35,
+    "sentences": 208
+  },
+  "written": {
+    "punjabi": 89.49,
+    "hindi": 92.96,
+    "bothInPunjabi": 83.59,
+    "bothInHindi": 87.28
+  },
+  "chat": null
+}

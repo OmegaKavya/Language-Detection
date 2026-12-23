@@ -1,0 +1,71 @@
+/* A sentence drawn on a staff, one line per language. The line for words both
+   languages share lies between Hindi and Punjabi, so place carries the answer
+   and colour only repeats it. */
+.words {
+  --hi: #f0ab4a; --pa: var(--good); --en: var(--accent-bright);
+  --staff: rgba(180, 177, 198, 0.17);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .words { --hi: #935300; --pa: #176c52; --en: var(--accent); --staff: rgba(74, 72, 88, 0.18); }
+}
+:root[data-theme="light"] .words { --hi: #935300; --pa: #176c52; --en: var(--accent); --staff: rgba(74, 72, 88, 0.18); }
+
+/* The words slide between lines, and the panel should not lift under them. */
+.panel.words:hover { transform: none; }
+
+.words-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+/* Room for the panel's edge, and for the distance it rises as it appears. */
+.words-top h2 { scroll-margin-top: 3.4rem; }
+.words-top h2:focus { outline: none; }
+.words-top .chip { flex: none; }
+.words .note { max-width: 66ch; }
+.words-input { min-height: 0; resize: none; overflow: hidden; }
+.words-samples { margin-top: 0.8rem; }
+
+.staves { margin-top: 1.4rem; }
+.stave { position: relative; }
+.stave svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stave-lane { stroke: var(--staff); stroke-width: 1; }
+.stave-name { position: absolute; left: 0; font-size: 0.78rem; line-height: 1; transform: translateY(-50%); color: var(--text-2); }
+.thread { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.thread.hi { stroke: var(--hi); }
+.thread.pa { stroke: var(--pa); }
+.thread.en { stroke: var(--en); }
+.thread.plain { stroke: var(--text-3); stroke-width: 1.25; }
+.thread.doubt { stroke-dasharray: 1 6; }
+.stave-turn { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
+
+.stave-word {
+  position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--display); font-weight: 500; line-height: 1; white-space: nowrap; color: var(--text);
+  transition: transform 260ms var(--ease), color 160ms linear;
+}
+.stave-word span { display: block; overflow-x: clip; text-overflow: ellipsis; }
+.stave-word small { position: absolute; left: 0; top: calc(100% + 11px); font: 500 0.75rem/1 var(--sans); color: var(--text-3); }
+.stave-word.hi { color: var(--hi); }
+.stave-word.pa { color: var(--pa); }
+.stave-word.en { color: var(--en); }
+.stave-word.name, .stave-word.unsure { color: var(--text-3); }
+.stave-word.unsure { font-style: italic; }
+.stave-word[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.stave-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+.words-reading { min-height: 5.4em; max-width: 70ch; margin-top: 0.8rem; }
+.words-reading p { margin: 0 0 0.3rem; }
+.words-reading .words-why { color: var(--text-2); font-size: 0.92rem; }
+
+.words-more {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.6rem;
+  margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--rule-soft);
+}
+.words-more h3 { font-size: 1.06rem; margin: 0 0 0.5rem; }
+.words-more p + h3 { margin-top: 1.2rem; }
+.words-more p { margin: 0 0 0.7rem; color: var(--text-2); font-size: 0.88rem; }
+.words-more table { width: 100%; border-collapse: collapse; margin-bottom: 0.8rem; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.words-more th { font-weight: 400; text-align: left; padding: 0.38rem 0; }
+.words-more td { text-align: right; padding: 0.38rem 0 0.38rem 1rem; }
+.words-more tr + tr > * { border-top: 1px solid var(--rule-soft); }
+.words-credit { margin: 1rem 0 0; color: var(--text-3); font-size: 0.8rem; max-width: 90ch; }
+.words-credit a { color: inherit; }
+
+@media (max-width: 760px) { .words-more { grid-template-columns: 1fr; } }

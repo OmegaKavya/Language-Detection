@@ -158,6 +158,35 @@ mark was at most 2%. It does not attempt Devanagari, and caught few Norwegian
 (4.0%) or Afrikaans (1.5%) sentences. `scripts/check_rejection.py` holds the
 design, the marks and the source of the sentences.
 
+## Hindi, Punjabi and English, word by word
+
+The seventeen language model knows Hindi only in its own script. Typed in
+English letters, "kya kar raha hai bhai" comes back Turkish. The page now
+notices text like that and offers a second view, which gives every word its own
+language, marks words Hindi and Punjabi share as both, and shows where the
+sentence switches.
+
+It is a separate, smaller model: a list of 60,000 spellings, letter patterns for
+the rest, and a pass over the sentence so neighbours settle spellings like "to",
+which Hindi and English both have. Its pass marks were set before it was built,
+and it met all of them.
+
+| words answered correctly | right | pass mark |
+| --- | ---: | ---: |
+| Hindi words in 208 real tweets | 95.3% | 88% |
+| English words in the same tweets | 86.3% | 85% |
+| Punjabi words in written sentences | 89.5% | 75% |
+| Hindi words in written sentences | 93.0% | 75% |
+| shared words marked as both, in Punjabi and in Hindi sentences | 83.6%, 87.3% | 65% |
+
+People labelled the tweets; the written sentences were checked by a rule. Real
+chat that mixes all three languages has not been measured. It misses many names,
+counts Urdu words as Hindi, and can put a short word like "do" on the wrong
+side. [scripts/words](scripts/words/README.md) has the design, every mark, the
+limits and the sources.
+
+The view and its list, 395 kB compressed, load only when someone opens it.
+
 ## No server
 
 A TF-IDF character n-gram vectoriser followed by multinomial naive Bayes is a
@@ -188,7 +217,7 @@ python scripts/check_calibration.py      # stated confidence against accuracy
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install
-npm test                                 # 12 JavaScript tests
+npm test                                 # 17 JavaScript tests
 npm run dev
 ```
 
@@ -198,4 +227,6 @@ behind it.
 ## License
 
 The code is [MIT](LICENSE). The sentences in the dataset files were written by others and stay under their own
-terms.
+terms. `web/src/words/words.json` holds word counts learned from FineWeb-2 (ODC-By
+1.0), Tatoeba (CC BY 2.0 FR) and COMI-LINGUA (CC BY 4.0); keep those credits with
+it.

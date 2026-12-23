@@ -6,6 +6,7 @@ import { highlightRuns, isCloseCall, legacyClean, legacyKept } from "../explain"
 // Times in 100 the model was right on held-out text cut to 1, 2, 3 ...
 // characters. Written by scripts/check_calibration.py.
 import RELIABILITY from "../reliability.json";
+import { looksMixed } from "../words/mixed.js";
 import "./Detector.css";
 
 const pct = (v) => `${(100 * v).toFixed(1)}%`;
@@ -23,7 +24,7 @@ const odds = (v) => {
 // The whole app, really: a textarea and a verdict that updates as you type.
 // There is no request to wait for, so there is no loading state and no
 // button; the result simply keeps up with the keyboard.
-export default function Detector({ model, detect }) {
+export default function Detector({ model, detect, onWords }) {
   const [text, setText] = useState("");
   const [showLegacy, setShowLegacy] = useState(false);
   const areaRef = useRef(null);
@@ -50,6 +51,7 @@ export default function Detector({ model, detect }) {
     [result]
   );
   const legacy = useMemo(() => legacyClean(text), [text]);
+  const mixed = useMemo(() => looksMixed(text), [text]);
   const kept = useMemo(() => legacyKept(text), [text]);
 
   return (
@@ -77,6 +79,21 @@ export default function Detector({ model, detect }) {
           ))}
         </div>
       </div>
+
+      {mixed ? (
+        <div className="detector-mixed" role="status">
+          <p>
+            This looks like Hindi or Punjabi typed in English letters, which is
+            not one of the seventeen, so the answer below will not fit it.
+          </p>
+          <button type="button" onClick={() => onWords(text)}>See the language of each word</button>
+        </div>
+      ) : (
+        <p className="detector-words">
+          Mixing Hindi, Punjabi and English?{" "}
+          <button type="button" onClick={() => onWords("")}>See the language of each word</button>
+        </p>
+      )}
 
       {!model && <p className="detector-status">Loading the model into your browser…</p>}
 

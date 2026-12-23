@@ -74,6 +74,26 @@ Python process alive to compute that would add a cold start, a hosting cost
 and a failure mode, and would send every visitor's text to a server for no
 benefit.
 
+## The word view
+
+`web/src/words/` is a second model beside the first, not a change to it.
+`mixed.js`, a list of 400 words, ships with the page and decides when to offer
+the view. `WordView.jsx`, `label.js` and `words.json` are separate chunks fetched
+when it is opened, or when the address ends in `#words`.
+
+**Both is an answer.** Hindi and Punjabi share many words, and picking one would
+be a guess shown as a fact. A spelling counts as shared when native-script pages
+use the same word at like rates in both languages.
+
+**Neighbours, not words alone.** A word list alone missed eight of its pass marks
+and adding letter patterns still missed six. A forward and a backward pass with a small
+chance of switching met them all, for no extra download.
+
+**Not sure is allowed.** An answer under 50% is shown as not sure, and one under
+90% carries its figure.
+
+`scripts/words/` builds the list and scores it, and its README has the results.
+
 ## Evaluation
 
 Per language, never on the aggregate alone. The original model reported 91%
@@ -101,7 +121,7 @@ languages: the model has no way to say that a text is in none of them.
 
 ## Tests
 
-24 Python tests, run with `pytest`, and 12 JavaScript tests, run with `npm test`
+24 Python tests, run with `pytest`, and 17 JavaScript tests, run with `npm test`
 in `web/`.
 
 The Python tests cover the cleaner, the dataset and the model:
@@ -116,7 +136,10 @@ The Python tests cover the cleaner, the dataset and the model:
 
 The JavaScript tests cover the text highlighting, the reproduction of the
 original cleaning rule, the browser's whitespace handling and the refusal to
-answer for a script the model never saw.
+answer for a script the model never saw. For the word view they cover shared
+words, one spelling read two ways, text with no words in it, where switches are
+counted, and that the view is offered for mixed text but for none of the
+seventeen samples.
 
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053

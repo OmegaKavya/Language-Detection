@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import Hero from "./components/Hero.jsx";
 import Detector from "./components/Detector.jsx";
 import Finding from "./components/Finding.jsx";
@@ -6,10 +6,16 @@ import Signature from "./components/Signature.jsx";
 import SiteVideo from "./components/SiteVideo.jsx";
 import "./App.css";
 
+// The word view and its word list are fetched only when someone opens it.
+const WordView = lazy(() => import("./words/WordView.jsx"));
+
 export default function App() {
   const [model, setModel] = useState(null);
   const [failed, setFailed] = useState(false);
   const [detect, setDetect] = useState(null);
+  // The sentence the word view was opened on, or null while it is closed. A
+  // new object each time, so opening it again on the same text still counts.
+  const [words, setWords] = useState(() => (window.location.hash === "#words" ? { text: "" } : null));
 
   useEffect(() => {
     // The model is 2 MB, so it is a separate chunk fetched after first paint:
@@ -41,7 +47,12 @@ export default function App() {
             reload usually fixes it.
           </p>
         ) : (
-          <Detector model={model} detect={detect} />
+          <Detector model={model} detect={detect} onWords={(text) => setWords({ text })} />
+        )}
+        {words && (
+          <Suspense fallback={<p className="detector-status" role="status">Opening the word view…</p>}>
+            <WordView start={words} onClose={() => setWords(null)} />
+          </Suspense>
         )}
         <SiteVideo />
         <Finding />
