@@ -36,6 +36,24 @@ export function legacyKept(text) {
 }
 
 /**
+ * The start of `text`, at most `max` characters, for showing on the page. Cuts
+ * at a space when one is near enough, and never between a letter and its marks.
+ */
+export function excerpt(text, max) {
+  if (text.length <= max) return text;
+  // Twice the limit in UTF-16 units always holds more than `max` characters.
+  const chars = Array.from(text.slice(0, 2 * max + 2));
+  if (chars.length <= max) return text;
+  let end = max;
+  while (end > max / 2 && !/\s/.test(chars[end])) end -= 1;
+  if (!/\s/.test(chars[end])) {
+    end = max;
+    while (end > 0 && /[\p{M}\u200d]/u.test(chars[end])) end -= 1;
+  }
+  return chars.slice(0, end).join("");
+}
+
+/**
  * Split `cleaned` into runs, each marked with the strongest evidence n-gram
  * covering it (or none). Only n-grams that pushed toward the winner count,
  * and only the `top` strongest, so the text is not painted end to end.

@@ -1,10 +1,11 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Hero from "./components/Hero.jsx";
 import Detector from "./components/Detector.jsx";
 import Finding from "./components/Finding.jsx";
 import Contain from "./components/Contain.jsx";
 import Signature from "./components/Signature.jsx";
 import SiteVideo from "./components/SiteVideo.jsx";
+import { excerpt } from "./explain.js";
 import "./App.css";
 
 // The word view and its word list are fetched only when someone opens it.
@@ -17,6 +18,21 @@ export default function App() {
   // The sentence the word view was opened on, or null while it is closed. A
   // new object each time, so opening it again on the same text still counts.
   const [words, setWords] = useState(() => (window.location.hash === "#words" ? { text: "" } : null));
+
+  // The button that opened the word view, to hand the focus back to on close.
+  const opener = useRef(null);
+  const openWords = (text, button) => {
+    opener.current = button;
+    // The view's own box takes 600 characters, so it is given no more.
+    setWords({ text: excerpt(text, 600) });
+  };
+  const closeWords = () => {
+    setWords(null);
+    const button = opener.current?.isConnected
+      ? opener.current
+      : document.querySelector(".detector-words button, .detector-mixed button");
+    button?.focus();
+  };
 
   useEffect(() => {
     // The model is 2 MB, so it is a separate chunk fetched after first paint:
@@ -48,15 +64,15 @@ export default function App() {
             reload usually fixes it.
           </p>
         ) : (
-          <Detector model={model} detect={detect} onWords={(text) => setWords({ text })} />
+          <Detector model={model} detect={detect} onWords={openWords} />
         )}
         {words && (
           <Contain
             message="The word view could not be opened. The rest of the page still works, and a reload usually brings it back."
-            onClose={() => setWords(null)}
+            onClose={closeWords}
           >
             <Suspense fallback={<p className="detector-status" role="status">Opening the word view…</p>}>
-              <WordView start={words} onClose={() => setWords(null)} />
+              <WordView start={words} onClose={closeWords} />
             </Suspense>
           </Contain>
         )}

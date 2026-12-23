@@ -35,7 +35,7 @@ export default function Hero() {
           </div>
           <div>
             <dt className="win">0 ms</dt>
-            <dd>network time, because nothing leaves your browser</dd>
+            <dd>network time, because your text never leaves your browser</dd>
           </div>
         </dl>
       </div>

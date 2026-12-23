@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { legacyClean, legacyKept, highlightRuns, isCloseCall } from "./explain.js";
+import { excerpt, legacyClean, legacyKept, highlightRuns, isCloseCall } from "./explain.js";
 import { detect, loadModel, preprocess } from "./detect.js";
 
 test("the legacy cleaning erases non-Latin scripts entirely", () => {
@@ -63,6 +63,14 @@ test("the legacy cleaning uses Python's whitespace, not JavaScript's", () => {
   }
   // JavaScript's \s matches U+FEFF; Python's does not, so the old rule deleted it.
   assert.strictEqual(legacyClean("a\ufeffb"), "ab");
+});
+
+test("a long text is quoted only from its start, with words and marks whole", () => {
+  assert.strictEqual(excerpt("short text", 20), "short text");
+  assert.strictEqual(excerpt("one two three", 9), "one two");
+  // No space to cut at: the consonant goes rather than losing its virama.
+  assert.strictEqual(excerpt("வணக்கம்", 3), "வண");
+  assert.strictEqual(excerpt("a".repeat(5000), 600).length, 600);
 });
 
 test("a script the model never saw gets no verdict, spaces or not", () => {
