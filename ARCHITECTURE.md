@@ -77,10 +77,11 @@ benefit.
 ## The word view
 
 `web/src/words/` is a second model beside the first, not a change to it.
-`mixed.js`, two lists of 400 words together, ships with the page and decides when to offer
-the view. `WordView.jsx`, `label.js` and `words.json` are separate chunks fetched
-when it is opened, or when the address ends in `#words`. If they do not arrive,
-`Contain.jsx` shows a message in their place and the rest of the page stays.
+`mixed.js`, lists of about 450 words, and `read.js`, which cuts text into words,
+ship with the page and decide when to offer the view. `WordView.jsx`, `label.js`
+and `words.json` are separate chunks fetched when it is opened, or when the
+address ends in `#words`. If they do not arrive, `Contain.jsx` shows a message in
+their place and the rest of the page stays.
 
 **Both is an answer.** Hindi and Punjabi share many words, and picking one would
 be a guess shown as a fact. A spelling counts as shared when native-script pages
@@ -122,7 +123,7 @@ languages: the model has no way to say that a text is in none of them.
 
 ## Tests
 
-24 Python tests, run with `pytest`, and 19 JavaScript tests, run with `npm test`
+24 Python tests, run with `pytest`, and 20 JavaScript tests, run with `npm test`
 in `web/`.
 
 The Python tests cover the cleaner, the dataset and the model:
@@ -138,10 +139,10 @@ The Python tests cover the cleaner, the dataset and the model:
 The JavaScript tests cover the text highlighting, the reproduction of the
 original cleaning rule, the browser's whitespace handling and the refusal to
 answer for a script the model never saw. For the word view they cover shared
-words, one spelling read two ways, punctuation between two words, contractions,
-text with no words in it, where switches are counted, and that the view is
-offered for mixed text but not for the seventeen samples or for short text in
-other languages that happens to hold one of the listed words.
+words, one spelling read two ways, links, hyphens and punctuation between words,
+contractions, names, text with no words in it, where switches are counted, and
+that the view is offered for mixed text but not for the seventeen samples, short
+text in other languages, or plain English with Indian names.
 
 `scripts/verify_browser_model.mjs` is the other half, and is not a unit test:
 it requires the JavaScript to reproduce scikit-learn's prediction on all 2,053
@@ -156,5 +157,13 @@ as Node; set `PYTHON` to use an interpreter other than `python3`.
 The client builds with Vite and deploys to Firebase Hosting as a static site.
 `model.json` is a separate chunk, so the page paints before the model, about
 310 kB gzipped, arrives and becomes interactive once it has.
+
+Files under `/assets` carry a hash in their name and are cached for a year. Every
+other address is checked for a new version each time, so an old page does not go
+on asking for files a deploy has replaced.
+
+Every response also tells the browser not to guess file types, not to show the
+site inside another page, to send other sites only its address and not the full
+path, and to refuse camera, microphone and location, none of which it uses.
 
 Nothing a visitor types is transmitted anywhere.

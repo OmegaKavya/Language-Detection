@@ -174,8 +174,8 @@ and it met all of them.
 | words answered correctly | right | pass mark |
 | --- | ---: | ---: |
 | Hindi words in 208 real tweets | 95.2% | 88% |
-| English words in the same tweets | 86.7% | 85% |
-| Punjabi words in written sentences | 90.0% | 75% |
+| English words in the same tweets | 86.8% | 85% |
+| Punjabi words in written sentences | 90.2% | 75% |
 | Hindi words in written sentences | 92.8% | 75% |
 | shared words marked as both, in Punjabi and in Hindi sentences | 82.6%, 86.5% | 65% |
 
@@ -185,7 +185,7 @@ counts Urdu words as Hindi, and can put a short word like "do" on the wrong
 side. [scripts/words](scripts/words/README.md) has the design, every mark, the
 limits and the sources.
 
-The view and its list, 398 kB compressed, load only when someone opens it.
+The view and its list, 400 kB compressed, load only when someone opens it.
 
 ## No server
 
@@ -217,7 +217,7 @@ python scripts/check_calibration.py      # stated confidence against accuracy
 node scripts/verify_browser_model.mjs    # JS against scikit-learn on the test split
 
 cd web && npm install
-npm test                                 # 19 JavaScript tests
+npm test                                 # 20 JavaScript tests
 npm run dev
 ```
 

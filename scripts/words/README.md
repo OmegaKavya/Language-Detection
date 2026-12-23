@@ -25,7 +25,7 @@ languages, refitted six times. English sentences and labelled tweets keep their
 labels. `native.py` counts words in native-script pages and spells them in
 Latin letters, which shows the words both languages use at like rates and adds
 formal words. `build_model.py` packs 60,000 spellings and 16,000 letter patterns
-into `web/src/words/words.json`, 392 kB compressed.
+into `web/src/words/words.json`, 393 kB compressed.
 
 A word's evidence is its counts plus what its letters suggest. A forward and a
 backward pass over the sentence then let neighbours settle the rest.
@@ -36,36 +36,39 @@ Test parts were kept away from building and tuning. Every mark passes.
 
 | what | pass mark | word list | with letters | with neighbours (used) |
 | --- | ---: | ---: | ---: | ---: |
-| A1 tweets: Hindi words answered Hindi or both | at least 88% | 87.7 | 89.7 | 95.2 |
-| A2 tweets: English words answered English | at least 85% | 89.9 | 92.0 | 86.7 |
+| A1 tweets: Hindi words answered Hindi or both | at least 88% | 87.6 | 89.7 | 95.2 |
+| A2 tweets: English words answered English | at least 85% | 89.8 | 92.0 | 86.8 |
 | A3 tweets: Hindi words answered Punjabi | at most 4% | 5.1 | 6.4 | 1.9 |
 | A4 spellings Hindi and English share, Hindi uses | at least 80% | 76.5 | 76.5 | 87.8 |
 | A5 the same spellings, English uses | at least 80% | 93.5 | 93.5 | 92.7 |
-| B1 Punjabi's own words answered Punjabi | at least 75% | 69.8 | 78.8 | 90.0 |
-| B2 and answered Hindi | at most 10% | 7.8 | 12.6 | 2.9 |
+| B1 Punjabi's own words answered Punjabi | at least 75% | 69.8 | 78.9 | 90.2 |
+| B2 and answered Hindi | at most 10% | 7.8 | 12.5 | 2.8 |
 | B3 and answered both | at most 10% | 3.9 | 3.9 | 3.9 |
-| C1 Hindi's own words answered Hindi | at least 75% | 75.6 | 85.6 | 92.8 |
-| C2 and answered Punjabi | at most 10% | 3.2 | 5.7 | 0.9 |
+| C1 Hindi's own words answered Hindi | at least 75% | 75.6 | 85.7 | 92.8 |
+| C2 and answered Punjabi | at most 10% | 3.2 | 5.6 | 0.9 |
 | C3 and answered both | at most 10% | 3.2 | 3.1 | 3.1 |
-| D1 shared words in Punjabi sentences answered both | at least 65% | 80.0 | 79.7 | 82.6 |
+| D1 shared words in Punjabi sentences answered both | at least 65% | 80.0 | 79.8 | 82.6 |
 | D2 shared words in Hindi sentences answered both | at least 65% | 84.0 | 83.8 | 86.5 |
-| E1 English sentences, words answered English | at least 95% | 88.8 | 94.2 | 96.9 |
-| F1 joined Hindi and Punjabi, join found | at least 70% | 76.8 | 77.8 | 73.0 |
+| E1 English sentences, words answered English | at least 95% | 88.8 | 94.3 | 97.0 |
+| F1 joined Hindi and Punjabi, join found | at least 70% | 77.0 | 78.2 | 74.5 |
 | F2 joined Hindi and English | at least 70% | 89.2 | 89.8 | 94.8 |
-| F3 joined Punjabi and English | at least 70% | 82.0 | 77.3 | 89.0 |
-| F4 false Hindi and Punjabi switches per 100 words, Punjabi text | at most 3 | 10.5 | 16.8 | 1.9 |
+| F3 joined Punjabi and English | at least 70% | 82.2 | 77.8 | 88.8 |
+| F4 false Hindi and Punjabi switches per 100 words, Punjabi text | at most 3 | 10.6 | 16.6 | 1.9 |
 | F5 the same, Hindi text | at most 3 | 4.9 | 8.3 | 0.6 |
 | G1 to G3 right when 90% sure: Hindi, English, Punjabi | at least 90% | 99, 98, 99 | 99, 98, 99 | 98, 99, 96 |
 | N1 real words answered name, the worst group | at most 5% | 0.0 | 2.3 | 2.3 |
 
 `results.json` has the same figures with the counts behind them. They are from
-the third scoring, and no setting or mark was changed for it. The first was made
-before 48 crude words were taken out of the list. The third followed fixes to
-bugs: letters written with a dot below did not match across the two native
+the fourth scoring. No setting or mark was changed for any of them, but each look
+makes the test parts a little less unseen. The first was made before 48 crude
+words were taken out of the list. The third and fourth followed fixes to bugs.
+In the third, letters written with a dot below did not match across the two native
 scripts, two words joined by punctuation were read as one, and I'm, I'll, I've
 and I'd were listed as names. The first of these also moved some words between
 "own", "shared" and "not scored", so B, C and D are not on quite the same words
-as before.
+as before. In the fourth, "good.come" was read as a link, names such as Manish
+were barred from the list of names, and "x-ray" was cut in two. No mark moved by
+more than 1.5 points between the third and the fourth.
 
 A token such as "nahi,the" is cut in two and each part answered. It scores as
 one, and as wrong if the parts disagree.
@@ -76,7 +79,8 @@ one, and as wrong if the parts disagree.
   mixes the three with a label on each word.
 - **The tweets are few and familiar.** COMI-LINGUA's test file repeats 593 of
   its 801 Latin-letter sentences from the train file, so only 208 were scored.
-  Resampling them moves A2 between 84.3% and 89.1%, so that pass is thin. The list also learned from the same collection's train file.
+  Resampling them moves A2 between 84.4% and 89.2%, so that pass is thin.
+  The list also learned from the same collection's train file.
   Two of its labellers agree on 91.5% of words.
 - **B, C and D are labelled by rule.** The sentences come with the original in
   its own script. A word is "own" or "shared" by how often its native form is
@@ -85,21 +89,23 @@ one, and as wrong if the parts disagree.
 
 ## When the page offers it
 
-`markers.py` picks 400 words common in romanised Hindi or Punjabi and absent
-from the detector's training text. Two of them bring up the offer. In a
-text of up to four words one is enough, if it is one of the 177 not found in
-English sentences or in FLORES development text in the 126 other languages
+`markers.py` picks 400 words common in romanised Hindi or Punjabi, leaving out
+English words, names, brands and the detector's training text. Two of them bring
+up the offer. So does one beside two small words such as hai and ka, if the three
+are a quarter of the text. In a text of up to four words one is enough, if it is
+one of the 215 not found in FLORES development text in the 126 other languages
 written in Latin letters. How often the offer appears, on the first words of a
 text and on all of it:
 
 | text | texts | 1 word | 2 words | 3 words | 4 words | all |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| held-out rows in the ten Latin-script languages | 1,989 | 0 | 0 | 0 | 0 | 0 |
-| FLORES, the same ten | 10,120 | 0 | 0 | 1 | 1 | 1 |
-| FLORES: Finnish, Polish, Indonesian, Vietnamese, Swahili | 5,060 | 0 | 0 | 0 | 0 | 9 |
-| Hindi sentences | 3,355 | 9% | 14% | 18% | 23% | 73% |
-| Punjabi sentences | 3,325 | 6% | 14% | 22% | 28% | 66% |
-| tweets, from the first Hindi word | 208 | 15% | 25% | 31% | 39% | 85% |
+| held-out rows in the ten Latin-script languages | 1,982 | 0 | 0 | 0 | 0 | 0 |
+| FLORES, the same ten | 10,120 | 0 | 0 | 0 | 0 | 0 |
+| FLORES: Finnish, Polish, Indonesian, Vietnamese, Swahili | 5,060 | 0 | 0 | 1 | 1 | 4 |
+| English sentences the list never read, most of them short | 873,392 | | | | | 0 |
+| Hindi sentences | 3,355 | 5% | 9% | 13% | 17% | 72% |
+| Punjabi sentences | 3,325 | 6% | 14% | 21% | 27% | 62% |
+| tweets, from the first Hindi word | 208 | 15% | 23% | 29% | 39% | 82% |
 
 So it seldom appears for the wrong language, and misses most very short Hindi
 and Punjabi. A line under the box always leads to the same view.
@@ -126,7 +132,7 @@ need the three credits shown under the word view.
 `bhasha/b.zip`, `aksharantar/hin.zip` and `pan.zip`, and `flores/f.tgz`. It needs
 `pyarrow` and `scipy` beside the main requirements. The list here was built with
 scikit-learn 1.10.0. The scripts also run on older versions, where the fit stops
-at a slightly different point: with 1.8.0, 99.7% of the answers on the
+at a slightly different point: with 1.8.0, 99.9% of the answers on the
 development parts are the same.
 
 ```bash
@@ -139,6 +145,6 @@ node scripts/words/check_browser.mjs web/src/words/words.json WORK/answers_test.
 python scripts/words/markers.py DATA WORK . web/src/words/words.json web/src/words/mixed.js
 ```
 
-`check_browser.mjs` compares the page's JavaScript with the Python on all 157,946 test
-tokens. They give the same answer on every one. The crude words left out are
+`check_browser.mjs` compares the page's JavaScript with the Python on all 157,830
+test tokens. They give the same answer on every one. The crude words left out are
 kept in a local file, so a rebuild without it gives a slightly different list.
