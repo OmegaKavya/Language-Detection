@@ -1,7 +1,8 @@
 # Which Language Is This
 
 **[Live](https://whichlanguage.web.app)** · seventeen languages, identified from
-character patterns, with the model running entirely in the browser.
+character patterns, with the model running entirely in the browser. A second
+model reads Hinglish, and Punjabi mixed in with it, word by word.
 
 A character n-gram TF-IDF vectoriser feeding multinomial naive Bayes. The
 interesting part of this repository is not the model, it is what was wrong
